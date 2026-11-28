@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import BasicInfoTab from "./BasicInfoTab";
 import ProfilePictureTab from "./ProfilePictureTab";
@@ -11,17 +12,19 @@ import DonationInfoTab from "./DonationInfoTab";
 import { useParams } from "next/navigation";
 
 const BloodDonorEditPage = () => {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const { id } = useParams();
 
   return (
     <div className="min-w-0 sm:p-4">
       <Tabs defaultValue="basic-info" className="w-full">
         <TabsList>
-          <TabsTrigger value="basic-info">Basic Info</TabsTrigger>
-          <TabsTrigger value="profile-picture">Profile Picture</TabsTrigger>
-          <TabsTrigger value="address">Address</TabsTrigger>
-          <TabsTrigger value="contact">Contact</TabsTrigger>
-          <TabsTrigger value="donation-info">Donation Info</TabsTrigger>
+          <TabsTrigger value="basic-info">{_t("Basic Info")}</TabsTrigger>
+          <TabsTrigger value="profile-picture">{_t("Profile Picture")}</TabsTrigger>
+          <TabsTrigger value="address">{_t("Address")}</TabsTrigger>
+          <TabsTrigger value="contact">{_t("Contact")}</TabsTrigger>
+          <TabsTrigger value="donation-info">{_t("Donation Info")}</TabsTrigger>
         </TabsList>
         <TabsContent value="basic-info">
           <BasicInfoTab donorId={id} />

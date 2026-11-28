@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -31,6 +32,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function EducationTab({ doctorId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
   const [educationList, setEducationList] = useState([]);
   const [editingId, setEditingId] = useState(null);
@@ -56,7 +59,7 @@ export default function EducationTab({ doctorId }) {
         const res = await api.get(`/doctor/${doctorId}`);
         setEducationList(res.data?.education || []);
       } catch (error) {
-        toast.error("Failed to fetch education");
+        toast.error(_t("Failed to fetch education"));
       }
     };
 
@@ -69,10 +72,10 @@ export default function EducationTab({ doctorId }) {
     try {
       if (editingId) {
         await api.put(`/doctor/${doctorId}/education/${editingId}`, data);
-        toast.success("Education updated");
+        toast.success(_t("Education updated"));
       } else {
         await api.post(`/doctor/${doctorId}/education`, data);
-        toast.success("Education added");
+        toast.success(_t("Education added"));
       }
 
       const res = await api.get(`/doctor/${doctorId}`);
@@ -81,7 +84,7 @@ export default function EducationTab({ doctorId }) {
       reset();
       setEditingId(null);
     } catch (error) {
-      toast.error("Failed to save education");
+      toast.error(_t("Failed to save education"));
     } finally {
       setLoading(false);
     }
@@ -93,11 +96,11 @@ export default function EducationTab({ doctorId }) {
     try {
       await api.delete(`/doctor/${doctorId}/education/${id}`);
 
-      toast.success("Education deleted");
+      toast.success(_t("Education deleted"));
 
       setEducationList((prev) => prev.filter((edu) => edu._id !== id));
     } catch (error) {
-      toast.error("Failed to delete education");
+      toast.error(_t("Failed to delete education"));
     } finally {
       setDeleteLoading(false);
     }
@@ -116,8 +119,8 @@ export default function EducationTab({ doctorId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Education</CardTitle>
-        <CardDescription>Manage doctor’s education history</CardDescription>
+        <CardTitle>{_t("Education")}</CardTitle>
+        <CardDescription>{_t("Manage doctor’s education history")}</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -125,17 +128,17 @@ export default function EducationTab({ doctorId }) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <Label>Degree</Label>
+              <Label>{_t("Degree")}</Label>
               <Input {...register("degree")} disabled={loading} />
             </div>
 
             <div>
-              <Label>Institution</Label>
+              <Label>{_t("Institution")}</Label>
               <Input {...register("institution")} disabled={loading} />
             </div>
 
             <div>
-              <Label>Year</Label>
+              <Label>{_t("Year")}</Label>
               <Input
                 type="number"
                 {...register("yearOfCompletion")}
@@ -145,11 +148,11 @@ export default function EducationTab({ doctorId }) {
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading
+            {_t(loading
               ? "Saving..."
               : editingId
                 ? "Update Education"
-                : "Add Education"}
+                : "Add Education")}
           </Button>
 
           {editingId && (
@@ -161,15 +164,14 @@ export default function EducationTab({ doctorId }) {
                 setEditingId(null);
               }}
             >
-              Cancel
-            </Button>
+              {_t("Cancel")}</Button>
           )}
         </form>
 
         {/* LIST */}
         <div className="space-y-4">
           {educationList.length === 0 ? (
-            <p className="text-gray-500">No education records yet.</p>
+            <p className="text-gray-500">{_t("No education records yet.")}</p>
           ) : (
             educationList.map((edu) => (
               <div
@@ -177,9 +179,9 @@ export default function EducationTab({ doctorId }) {
                 className="flex justify-between border p-3 rounded-lg"
               >
                 <div>
-                  <p className="font-medium">{edu.degree}</p>
+                  <p className="font-medium">{_t(edu.degree)}</p>
                   <p className="text-sm text-gray-600">
-                    {edu.institution} — {edu.yearOfCompletion}
+                    {_t(edu.institution)} — {_t(edu.yearOfCompletion)}
                   </p>
                 </div>
 
@@ -190,35 +192,31 @@ export default function EducationTab({ doctorId }) {
                     size="sm"
                     onClick={() => handleEdit(edu)}
                   >
-                    Edit
-                  </Button>
+                    {_t("Edit")}</Button>
 
                   {/* DELETE WITH ALERT DIALOG */}
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button variant="destructive" size="sm">
-                        Delete
-                      </Button>
+                        {_t("Delete")}</Button>
                     </AlertDialogTrigger>
 
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Delete Education</AlertDialogTitle>
+                        <AlertDialogTitle>{_t("Delete Education")}</AlertDialogTitle>
 
                         <AlertDialogDescription>
-                          Are you sure you want to delete this record? This
-                          action cannot be undone.
-                        </AlertDialogDescription>
+                          {_t("Are you sure you want to delete this record? This action cannot be undone.")}</AlertDialogDescription>
                       </AlertDialogHeader>
 
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{_t("Cancel")}</AlertDialogCancel>
 
                         <AlertDialogAction
                           onClick={() => handleDelete(edu._id)}
                           disabled={deleteLoading}
                         >
-                          {deleteLoading ? "Deleting..." : "Delete"}
+                          {_t(deleteLoading ? "Deleting..." : "Delete")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>

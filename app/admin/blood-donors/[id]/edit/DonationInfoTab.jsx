@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import DateSelect, { todayISO } from "@/components/DateSelect";
 import { useForm, Controller } from "react-hook-form";
@@ -21,6 +22,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
 export default function DonationInfoTab({ donorId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
 
   const {
@@ -54,7 +57,7 @@ export default function DonationInfoTab({ donorId }) {
         }
       } catch (error) {
         toast.error(
-          error.response?.data?.message || "Failed to fetch donation info",
+          _t(error.response?.data?.message || "Failed to fetch donation info"),
         );
       }
     };
@@ -66,12 +69,12 @@ export default function DonationInfoTab({ donorId }) {
     try {
       const res = await api.put(`/blood-donor/${donorId}/donation-info`, { ...data, isActive: data.isActive === true || data.isActive === "true" });
 
-      toast.success("Blood donor donation info updated successfully"); // ✅ success toast
+      toast.success(_t("Blood donor donation info updated successfully")); // ✅ success toast
 
       reset({ ...res.data.donationInfo, lastDonationDate: res.data.donationInfo.lastDonationDate ? String(res.data.donationInfo.lastDonationDate).slice(0, 10) : "" });
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Failed to update donation info",
+        _t(error.response?.data?.message || "Failed to update donation info"),
       );
     } finally {
       setLoading(false);
@@ -81,44 +84,43 @@ export default function DonationInfoTab({ donorId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Donation Info</CardTitle>
+        <CardTitle>{_t("Donation Info")}</CardTitle>
         <CardDescription>
-          Update blood donor donation information
-        </CardDescription>
+          {_t("Update blood donor donation information")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <Label>Last Donation Date</Label>
-              <Controller name="lastDonationDate" control={control} rules={{ required: false }} render={({ field }) => <DateSelect label="Last donation date" locale="en-GB" value={field.value} onChange={field.onChange} required={false} max={todayISO()} />} />
+              <Label>{_t("Last Donation Date")}</Label>
+              <Controller name="lastDonationDate" control={control} rules={{ required: false }} render={({ field }) => <DateSelect label={"Last donation date"} locale="en-GB" value={field.value} onChange={field.onChange} required={false} max={todayISO()} />} />
             </div>
 
             <div className="space-y-1">
-              <Label>Active Donor</Label>
+              <Label>{_t("Active Donor")}</Label>
               <select
                 {...register("isActive")}
                 disabled={loading}
                 className="border rounded px-2 py-1 w-full"
               >
-                <option value={true}>Yes</option>
-                <option value={false}>No</option>
+                <option value={true}>{_t("Yes")}</option>
+                <option value={false}>{_t("No")}</option>
               </select>
             </div>
 
             <div className="space-y-1">
-              <Label>Total Donations</Label>
+              <Label>{_t("Total Donations")}</Label>
               <Input type="number" min="0" {...register("totalDonations", { valueAsNumber: true, min: 0 })} disabled={loading} />
             </div>
 
             <div className="md:col-span-2 space-y-1">
-              <Label>Notes</Label>
+              <Label>{_t("Notes")}</Label>
               <Textarea {...register("notes")} rows={4} disabled={loading} />
             </div>
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading ? "Updating..." : "Update Donation Info"}
+            {_t(loading ? "Updating..." : "Update Donation Info")}
           </Button>
         </form>
       </CardContent>

@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -26,6 +27,8 @@ import {
 } from "@/components/ui/select";
 
 export default function CreateAmbulanceForm() {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
@@ -50,12 +53,12 @@ export default function CreateAmbulanceForm() {
     try {
       await api.post("/ambulance", data);
 
-      toast.success("Ambulance created successfully"); // ✅ success toast
+      toast.success(_t("Ambulance created successfully")); // ✅ success toast
 
       router.push("/admin/ambulances");
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Failed to create ambulance"
+        _t(error.response?.data?.message || "Failed to create ambulance")
       );
     } finally {
       setLoading(false);
@@ -66,14 +69,14 @@ export default function CreateAmbulanceForm() {
     <div className="max-w-2xl mx-auto mt-10">
       <Card>
         <CardHeader>
-          <CardTitle>Create Ambulance</CardTitle>
-          <CardDescription>Fill in the ambulance's basic info</CardDescription>
+          <CardTitle>{_t("Create Ambulance")}</CardTitle>
+          <CardDescription>{_t("Fill in the ambulance's basic info")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <Label>Vehicle Number <span className="text-red-600">*</span></Label>
+                <Label>{_t("Vehicle Number")} <span className="text-red-600">*</span></Label>
                 <Input
                   {...register("vehicleNumber", {
                     required: "Vehicle Number is required",
@@ -82,13 +85,13 @@ export default function CreateAmbulanceForm() {
                 />
                 {errors.vehicleNumber && (
                   <p className="text-xs text-red-500">
-                    {errors.vehicleNumber.message}
+                    {_t(errors.vehicleNumber.message)}
                   </p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <Label>Type <span className="text-red-600">*</span></Label>
+                <Label>{_t("Type")} <span className="text-red-600">*</span></Label>
                 <input type="hidden" {...register("type", { required: "Type is required" })} />
                 <Select
                   value={watch("type")}
@@ -96,23 +99,23 @@ export default function CreateAmbulanceForm() {
                   disabled={loading}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Type" />
+                    <SelectValue placeholder={_t("Select Type")} />
                   </SelectTrigger>
                   <SelectContent>
                     {["Basic", "Advanced", "ICU"].map((t) => (
                       <SelectItem key={t} value={t}>
-                        {t}
+                        {_t(t)}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 {errors.type && (
-                  <p className="text-xs text-red-500">{errors.type.message}</p>
+                  <p className="text-xs text-red-500">{_t(errors.type.message)}</p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <Label>Driver Name <span className="text-red-600">*</span></Label>
+                <Label>{_t("Driver Name")} <span className="text-red-600">*</span></Label>
                 <Input
                   {...register("driverName", {
                     required: "Driver Name is required",
@@ -121,19 +124,19 @@ export default function CreateAmbulanceForm() {
                 />
                 {errors.driverName && (
                   <p className="text-xs text-red-500">
-                    {errors.driverName.message}
+                    {_t(errors.driverName.message)}
                   </p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <Label>Driver License</Label>
+                <Label>{_t("Driver License")}</Label>
                 <Input {...register("driverLicense")} disabled={loading} />
               </div>
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating..." : "Create Ambulance"}
+              {_t(loading ? "Creating..." : "Create Ambulance")}
             </Button>
           </form>
         </CardContent>

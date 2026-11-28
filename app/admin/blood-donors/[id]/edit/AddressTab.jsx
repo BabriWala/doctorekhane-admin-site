@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -19,6 +20,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
 export default function AddressTab({ donorId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
 
   const {
@@ -42,7 +45,7 @@ export default function AddressTab({ donorId }) {
         }
       } catch (error) {
         toast.error(
-          error.response?.data?.message || "Failed to fetch donor address",
+          _t(error.response?.data?.message || "Failed to fetch donor address"),
         );
       }
     };
@@ -54,11 +57,11 @@ export default function AddressTab({ donorId }) {
     try {
       const res = await api.put(`/blood-donor/${donorId}/address`, data);
 
-      toast.success("Blood donor address updated successfully"); // ✅ success toast
+      toast.success(_t("Blood donor address updated successfully")); // ✅ success toast
 
       reset(res.data.address);
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to update address");
+      toast.error(_t(error.response?.data?.message || "Failed to update address"));
     } finally {
       setLoading(false);
     }
@@ -67,17 +70,17 @@ export default function AddressTab({ donorId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Address</CardTitle>
-        <CardDescription>Update blood donor address details</CardDescription>
+        <CardTitle>{_t("Address")}</CardTitle>
+        <CardDescription>{_t("Update blood donor address details")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {[["district", "District", true], ["city", "Upazila / City", true], ["street", "Area / Village", false], ["address", "Street / House details", false], ["postalCode", "Postal code", false], ["country", "Country", false]].map(([key, label, required]) => <div key={key} className="space-y-1"><Label htmlFor={key}>{label}{required ? " *" : ""}</Label><Input id={key} {...register(key, { required })} required={required} disabled={loading} /></div>)}
+            {[["district", "District", true], ["city", "Upazila / City", true], ["street", "Area / Village", false], ["address", "Street / House details", false], ["postalCode", "Postal code", false], ["country", "Country", false]].map(([key, label, required]) => <div key={key} className="space-y-1"><Label htmlFor={key}>{_t(label)}{_t(required ? " *" : "")}</Label><Input id={key} {...register(key, { required })} required={required} disabled={loading} /></div>)}
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading ? "Updating..." : "Update Address"}
+            {_t(loading ? "Updating..." : "Update Address")}
           </Button>
         </form>
       </CardContent>

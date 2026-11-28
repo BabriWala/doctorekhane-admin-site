@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,8 @@ import { useForm } from "react-hook-form";
 import Link from "next/link";
 
 export default function CreateAdminPage() {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const router = useRouter();
 
   const {
@@ -49,14 +52,14 @@ export default function CreateAdminPage() {
     },
     onSuccess: (data) => {
 
-      toast.success(`Admin user ${data.user.name} created successfully`); // ✅ success toast
+      toast.success(_t("Admin user {{p0}} created successfully", {p0: (data.user.name)})); // ✅ success toast
       router.push("/admin/users");
     },
     onError: (error) => {
 
 
       toast.error(
-        error.response?.data?.message || "Failed to create admin user"
+        _t(error.response?.data?.message || "Failed to create admin user")
       );
     },
   });
@@ -71,41 +74,38 @@ export default function CreateAdminPage() {
         <Button variant="ghost" size="sm" asChild>
           <Link href="/admin/users">
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Users
-          </Link>
+            {_t("Back to Users")}</Link>
         </Button>
         <div>
-          <h1 className="text-3xl font-bold">Create Admin User</h1>
+          <h1 className="text-3xl font-bold">{_t("Create Admin User")}</h1>
           <p className="text-muted-foreground">
-            Add a new admin user to the system
-          </p>
+            {_t("Add a new admin user to the system")}</p>
         </div>
       </div>
 
       <Card className="max-w-2xl">
         <CardHeader>
-          <CardTitle>Admin User Details</CardTitle>
+          <CardTitle>{_t("Admin User Details")}</CardTitle>
           <CardDescription>
-            Fill in the details to create a new admin user
-          </CardDescription>
+            {_t("Fill in the details to create a new admin user")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label htmlFor="name">Full Name *</Label>
+                <Label htmlFor="name">{_t("Full Name *")}</Label>
                 <Input
                   id="name"
                   {...register("name", { required: "Name is required" })}
                   disabled={createMutation.isLoading}
                 />
                 {errors.name && (
-                  <p className="text-xs text-red-500">{errors.name.message}</p>
+                  <p className="text-xs text-red-500">{_t(errors.name.message)}</p>
                 )}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address *</Label>
+                <Label htmlFor="email">{_t("Email Address *")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -119,12 +119,12 @@ export default function CreateAdminPage() {
                   disabled={createMutation.isLoading}
                 />
                 {errors.email && (
-                  <p className="text-xs text-red-500">{errors.email.message}</p>
+                  <p className="text-xs text-red-500">{_t(errors.email.message)}</p>
                 )}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password *</Label>
+                <Label htmlFor="password">{_t("Password *")}</Label>
                 <Input
                   id="password"
                   type="password"
@@ -139,13 +139,13 @@ export default function CreateAdminPage() {
                 />
                 {errors.password && (
                   <p className="text-xs text-red-500">
-                    {errors.password.message}
+                    {_t(errors.password.message)}
                   </p>
                 )}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="phone">Phone Number</Label>
+                <Label htmlFor="phone">{_t("Phone Number")}</Label>
                 <Input
                   id="phone"
                   {...register("phone", {
@@ -157,12 +157,12 @@ export default function CreateAdminPage() {
                   disabled={createMutation.isLoading}
                 />
                 {errors.phone && (
-                  <p className="text-xs text-red-500">{errors.phone.message}</p>
+                  <p className="text-xs text-red-500">{_t(errors.phone.message)}</p>
                 )}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="role">Role *</Label>
+                <Label htmlFor="role">{_t("Role *")}</Label>
                 <Select
                   value={watch("role")}
                   onValueChange={(value) => setValue("role", value)}
@@ -172,14 +172,14 @@ export default function CreateAdminPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="superadmin">Super Admin</SelectItem>
+                    <SelectItem value="admin">{_t("Admin")}</SelectItem>
+                    <SelectItem value="superadmin">{_t("Super Admin")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="passportNumber">Passport Number</Label>
+                <Label htmlFor="passportNumber">{_t("Passport Number")}</Label>
                 <Input
                   id="passportNumber"
                   {...register("passportNumber")}
@@ -194,7 +194,7 @@ export default function CreateAdminPage() {
                 disabled={createMutation.isLoading}
                 className="flex-1"
               >
-                {createMutation.isLoading ? "Creating..." : "Create Admin User"}
+                {_t(createMutation.isLoading ? "Creating..." : "Create Admin User")}
               </Button>
               <Button
                 type="button"
@@ -202,8 +202,7 @@ export default function CreateAdminPage() {
                 onClick={() => router.push("/admin/users")}
                 disabled={createMutation.isLoading}
               >
-                Cancel
-              </Button>
+                {_t("Cancel")}</Button>
             </div>
           </form>
         </CardContent>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -35,6 +36,7 @@ const navigation = [
   { name: "Ambulance Page", href: "/admin/ambulance-settings", icon: Settings },
   { name: "Appointments", href: "/admin/appointments", icon: Calendar },
   { name: "Reviews", href: "/admin/reviews", icon: Star },
+  { name: "Languages & Translations", href: "/admin/languages", icon: Settings },
   { name: "Health Blogs", href: "/admin/blogs", icon: FileText },
   { name: "Contact Inquiries", href: "/admin/inquiries", icon: FileText },
   // { name: "Bookings", href: "/admin/bookings", icon: Calendar },
@@ -47,17 +49,19 @@ const navigation = [
 ];
 
 export function Sidebar({ className, onNavigate }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [collapsed, setCollapsed] = useState(false);
   const pathname = usePathname();
 
   return (
     <div className={cn("flex flex-col h-full bg-card border-r", className)}>
       <div className="flex items-center justify-between p-4">
-        {!collapsed && <h2 className="text-lg font-semibold">Admin Panel</h2>}
+        {!collapsed && <h2 className="text-lg font-semibold">{_t("Admin Panel")}</h2>}
         <Button
           variant="ghost"
           size="sm"
-          aria-label={onNavigate ? "Close navigation" : collapsed ? "Expand navigation" : "Collapse navigation"}
+          aria-label={_t(onNavigate ? "Close navigation" : collapsed ? "Expand navigation" : "Collapse navigation")}
           onClick={() => onNavigate ? onNavigate() : setCollapsed(!collapsed)}
         >
           {collapsed ? <Menu className="h-4 w-4" /> : <X className="h-4 w-4" />}
@@ -74,8 +78,8 @@ export function Sidebar({ className, onNavigate }) {
                 variant={isActive ? "default" : "ghost"}
                 className={cn("w-full justify-start", collapsed && "px-2")}
               >
-                <Link href={item.href} onClick={onNavigate} aria-label={item.name} aria-current={isActive ? "page" : undefined}><item.icon className="h-4 w-4" />
-                {!collapsed && <span className="ml-2">{item.name}</span>}
+                <Link href={item.href} onClick={onNavigate} aria-label={_t(item.name)} aria-current={isActive ? "page" : undefined}><item.icon className="h-4 w-4" />
+                {!collapsed && <span className="ml-2">{_t(item.name)}</span>}
               </Link>
             </Button>
           );

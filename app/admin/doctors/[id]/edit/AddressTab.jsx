@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -19,6 +20,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
 export default function AddressTab({ doctorId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
 
   const {
@@ -45,7 +48,7 @@ export default function AddressTab({ doctorId }) {
           reset(res.data.personalDetails.address);
         }
       } catch (error) {
-        toast.error(error.response?.data?.message || "Failed to fetch address");
+        toast.error(_t(error.response?.data?.message || "Failed to fetch address"));
       }
     };
     fetchDoctor();
@@ -55,9 +58,9 @@ export default function AddressTab({ doctorId }) {
     setLoading(true);
     try {
       await api.put(`/doctor/${doctorId}/address`, data);
-      toast.success("Address updated successfully");
+      toast.success(_t("Address updated successfully"));
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to update address");
+      toast.error(_t(error.response?.data?.message || "Failed to update address"));
     } finally {
       setLoading(false);
     }
@@ -66,36 +69,36 @@ export default function AddressTab({ doctorId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Address</CardTitle>
-        <CardDescription>Update doctor’s address details</CardDescription>
+        <CardTitle>{_t("Address")}</CardTitle>
+        <CardDescription>{_t("Update doctor’s address details")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <Label>Street</Label>
+              <Label>{_t("Street")}</Label>
               <Input {...register("street")} disabled={loading} />
             </div>
             <div className="space-y-1">
-              <Label>City</Label>
+              <Label>{_t("City")}</Label>
               <Input {...register("city")} disabled={loading} />
             </div>
             <div className="space-y-1">
-              <Label>State</Label>
+              <Label>{_t("State")}</Label>
               <Input {...register("state")} disabled={loading} />
             </div>
             <div className="space-y-1">
-              <Label>Country</Label>
+              <Label>{_t("Country")}</Label>
               <Input {...register("country")} disabled={loading} />
             </div>
             <div className="space-y-1">
-              <Label>ZIP</Label>
+              <Label>{_t("ZIP")}</Label>
               <Input {...register("zip")} disabled={loading} />
             </div>
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading ? "Updating..." : "Update Address"}
+            {_t(loading ? "Updating..." : "Update Address")}
           </Button>
         </form>
       </CardContent>

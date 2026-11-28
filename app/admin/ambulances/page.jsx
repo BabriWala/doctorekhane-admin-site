@@ -1,6 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
 "use client";
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import RecordView from "@/components/RecordView";
 
 import Link from "next/link";
@@ -14,6 +15,8 @@ import api from "@/lib/api";
 import EntityActions from "@/components/EntityActions";
 
 export default function AmbulancesPage() {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [search, setSearch] = useState(""); // client-side search (current page only)
   const [address, setAddress] = useState("");
   const [type, setType] = useState(""); // Basic | Advanced | ICU
@@ -87,16 +90,15 @@ export default function AmbulancesPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Ambulances</h1>
-          <p className="text-gray-500">Search and manage ambulances</p>
+          <h1 className="text-3xl font-bold">{_t("Ambulances")}</h1>
+          <p className="text-gray-500">{_t("Search and manage ambulances")}</p>
         </div>
         <Button asChild>
           <Link
             href="/admin/ambulances/create"
             className="flex items-center gap-2"
           >
-            <Plus className="h-4 w-4" /> Add Ambulance
-          </Link>
+            <Plus className="h-4 w-4" /> {_t("Add Ambulance")}</Link>
         </Button>
       </div>
 
@@ -107,7 +109,7 @@ export default function AmbulancesPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <Input
             className="pl-10"
-            placeholder="Search vehicle / driver / phone (current page)"
+            placeholder={_t("Search vehicle / driver / phone (current page)")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -115,7 +117,7 @@ export default function AmbulancesPage() {
 
         {/* address */}
         <Input
-          placeholder="address (ex: Dhaka)"
+          placeholder={_t("address (ex: Dhaka)")}
           value={address}
           onChange={(e) => {
             setAddress(e.target.value);
@@ -132,10 +134,10 @@ export default function AmbulancesPage() {
             resetToFirstPage();
           }}
         >
-          <option value="">All Types</option>
-          <option value="Basic">Basic</option>
-          <option value="Advanced">Advanced</option>
-          <option value="ICU">ICU</option>
+          <option value="">{_t("All Types")}</option>
+          <option value="Basic">{_t("Basic")}</option>
+          <option value="Advanced">{_t("Advanced")}</option>
+          <option value="ICU">{_t("ICU")}</option>
         </select>
 
         {/* Availability */}
@@ -147,19 +149,19 @@ export default function AmbulancesPage() {
             resetToFirstPage();
           }}
         >
-          <option value="">All</option>
-          <option value="true">Available</option>
-          <option value="false">Busy</option>
+          <option value="">{_t("All")}</option>
+          <option value="true">{_t("Available")}</option>
+          <option value="false">{_t("Busy")}</option>
         </select>
       </div>
 
       {/* Status line */}
       <div className="flex items-center justify-between text-sm text-gray-500">
-        <div>{isFetching ? "Refreshing..." : ""}</div>
+        <div>{_t(isFetching ? "Refreshing..." : "")}</div>
 
         {/* Page size */}
         <div className="flex items-center gap-2">
-          <span>Rows:</span>
+          <span>{_t("Rows:")}</span>
           <select
             className="border rounded-md px-2 py-1 bg-white text-black dark:bg-gray-900 dark:text-white"
             value={limit}
@@ -182,26 +184,19 @@ export default function AmbulancesPage() {
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                Vehicle
-              </th>
+                {_t("Vehicle")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                Type
-              </th>
+                {_t("Type")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                Driver
-              </th>
+                {_t("Driver")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                Phone
-              </th>
+                {_t("Phone")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                address
-              </th>
+                {_t("address")}</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                Status
-              </th>
+                {_t("Status")}</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                Actions
-              </th>
+                {_t("Actions")}</th>
             </tr>
           </thead>
 
@@ -209,38 +204,35 @@ export default function AmbulancesPage() {
             {isLoading ? (
               <tr>
                 <td colSpan={7} className="text-center py-4 text-gray-500">
-                  Loading...
-                </td>
+                  {_t("Loading...")}</td>
               </tr>
             ) : error ? (
               <tr>
                 <td colSpan={7} className="text-center py-4 text-red-500">
-                  Failed to load ambulances
-                </td>
+                  {_t("Failed to load ambulances")}</td>
               </tr>
             ) : filteredAmbulances.length === 0 ? (
               <tr>
                 <td colSpan={7} className="text-center py-4 text-gray-500">
-                  No ambulances found.
-                </td>
+                  {_t("No ambulances found.")}</td>
               </tr>
             ) : (
               filteredAmbulances.map((a) => (
                 <tr key={a.id} className="hover:bg-gray-50">
-                  <td data-label="Vehicle" className="px-6 py-4 font-medium text-gray-900"><div className="record-cell-value">
-                    <RecordView endpoint={`/ambulance/${a.id}`} title="Ambulance details">{a.vehicleNumber}</RecordView>
+                  <td data-label={_t("Vehicle")} className="px-6 py-4 font-medium text-gray-900"><div className="record-cell-value">
+                    <RecordView endpoint={`/ambulance/${a.id}`} title={_t("Ambulance details")}>{_t(a.vehicleNumber)}</RecordView>
                   </div></td>
-                  <td data-label="Type" className="px-6 py-4 text-gray-600"><div className="record-cell-value">{a.type}</div></td>
-                  <td data-label="Driver" className="px-6 py-4 text-gray-600"><div className="record-cell-value">{a.driverName}</div></td>
-                  <td data-label="Phone" className="px-6 py-4 text-gray-600"><div className="record-cell-value">{a.phone}</div></td>
-                  <td data-label="address" className="px-6 py-4 text-gray-600"><div className="record-cell-value">{a.address}</div></td>
-                  <td data-label="Status" className="px-6 py-4 text-center"><div className="record-cell-value">
+                  <td data-label={_t("Type")} className="px-6 py-4 text-gray-600"><div className="record-cell-value">{_t(a.type)}</div></td>
+                  <td data-label={_t("Driver")} className="px-6 py-4 text-gray-600"><div className="record-cell-value">{_t(a.driverName)}</div></td>
+                  <td data-label={_t("Phone")} className="px-6 py-4 text-gray-600"><div className="record-cell-value">{_t(a.phone)}</div></td>
+                  <td data-label={_t("address")} className="px-6 py-4 text-gray-600"><div className="record-cell-value">{_t(a.address)}</div></td>
+                  <td data-label={_t("Status")} className="px-6 py-4 text-center"><div className="record-cell-value">
                     <Badge variant={a.isAvailable ? "default" : "secondary"}>
-                      {a.isAvailable ? "Available" : "Busy"}
+                      {_t(a.isAvailable ? "Available" : "Busy")}
                     </Badge>
                   </div></td>
-                  <td data-label="Actions" className="px-6 py-4 whitespace-nowrap text-center"><div className="record-cell-value">
-                    <RecordView endpoint={`/ambulance/${a.id}`} title="Ambulance details" /> <Link href={`/admin/ambulances/${a.id}/edit`} className="">
+                  <td data-label={_t("Actions")} className="px-6 py-4 whitespace-nowrap text-center"><div className="record-cell-value">
+                    <RecordView endpoint={`/ambulance/${a.id}`} title={_t("Ambulance details")} /> <Link href={`/admin/ambulances/${a.id}/edit`} className="">
                       <Button size="sm">
                         <Edit className="h-4 w-4" />
                       </Button>
@@ -257,9 +249,8 @@ export default function AmbulancesPage() {
       {/* ✅ Pagination Footer */}
       <div className="flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="text-sm text-gray-600">
-          Total: <span className="font-medium">{pagination.totalItems}</span> •
-          Page <span className="font-medium">{pagination.currentPage}</span> of{" "}
-          <span className="font-medium">{pagination.totalPages}</span>
+          {_t("Total:")}<span className="font-medium">{_t(pagination.totalItems)}</span> {_t("• Page")}<span className="font-medium">{_t(pagination.currentPage)}</span>  {_t("of")}{_t(" ")}
+          <span className="font-medium">{_t(pagination.totalPages)}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -269,8 +260,7 @@ export default function AmbulancesPage() {
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={pagination.currentPage <= 1}
           >
-            Prev
-          </Button>
+            {_t("Prev")}</Button>
 
           {/* simple page numbers (max 5) */}
           {Array.from(
@@ -289,7 +279,7 @@ export default function AmbulancesPage() {
                   }
                   onClick={() => setPage(pageNum)}
                 >
-                  {pageNum}
+                  {_t(pageNum)}
                 </Button>
               );
             },
@@ -303,8 +293,7 @@ export default function AmbulancesPage() {
             }
             disabled={pagination.currentPage >= pagination.totalPages}
           >
-            Next
-          </Button>
+            {_t("Next")}</Button>
         </div>
       </div>
     </div>

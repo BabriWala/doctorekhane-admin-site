@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import api from "@/lib/api";
@@ -15,6 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 
 export default function ImagesTab({ hospitalId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
   const [images, setImages] = useState([]);
   const [previewFiles, setPreviewFiles] = useState([]);
@@ -29,7 +32,7 @@ export default function ImagesTab({ hospitalId }) {
         }
       } catch (error) {
         toast.error(
-          error.response?.data?.message || "Failed to fetch hospital images"
+          _t(error.response?.data?.message || "Failed to fetch hospital images")
         );
       }
     };
@@ -49,7 +52,7 @@ export default function ImagesTab({ hospitalId }) {
     e.preventDefault();
     if (previewFiles.length === 0) {
       toast.error(
-        error.response?.data?.message || "Please select at least one image"
+        _t(error.response?.data?.message || "Please select at least one image")
       );
       return;
     }
@@ -66,9 +69,9 @@ export default function ImagesTab({ hospitalId }) {
       setImages(res.data.images);
       setPreviewFiles([]);
 
-      toast.success("Images uploaded successfully");
+      toast.success(_t("Images uploaded successfully"));
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to upload images");
+      toast.error(_t(error.response?.data?.message || "Failed to upload images"));
     } finally {
       setLoading(false);
     }
@@ -81,9 +84,9 @@ export default function ImagesTab({ hospitalId }) {
       setLoading(true);
       const res = await api.delete(`/hospital/${hospitalId}/images/${imageId}`);
       setImages(res.data.images);
-      toast.success("Image deleted successfully");
+      toast.success(_t("Image deleted successfully"));
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to delete image");
+      toast.error(_t(error.response?.data?.message || "Failed to delete image"));
     } finally {
       setLoading(false);
     }
@@ -92,10 +95,9 @@ export default function ImagesTab({ hospitalId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Hospital Images</CardTitle>
+        <CardTitle>{_t("Hospital Images")}</CardTitle>
         <CardDescription>
-          Upload, preview, and manage hospital images
-        </CardDescription>
+          {_t("Upload, preview, and manage hospital images")}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Existing Images */}
@@ -109,7 +111,7 @@ export default function ImagesTab({ hospitalId }) {
                       ? img
                       : `${process.env.NEXT_PUBLIC_API_URL}${img}`
                   }
-                  alt="Hospital"
+                  alt={_t("Hospital")}
                   className="w-full h-32 object-cover rounded border"
                 />
                 <Button
@@ -119,8 +121,7 @@ export default function ImagesTab({ hospitalId }) {
                   onClick={() => handleDelete(img)}
                   disabled={loading}
                 >
-                  Delete
-                </Button>
+                  {_t("Delete")}</Button>
               </div>
             ))}
           </div>
@@ -133,7 +134,7 @@ export default function ImagesTab({ hospitalId }) {
               <div key={idx} className="relative">
                 <img
                   src={p.url}
-                  alt="Preview"
+                  alt={_t("Preview")}
                   className="w-full h-32 object-cover rounded border"
                 />
               </div>
@@ -150,7 +151,7 @@ export default function ImagesTab({ hospitalId }) {
             onChange={handleFileChange}
           />
           <Button type="submit" disabled={loading}>
-            {loading ? "Uploading..." : "Upload Images"}
+            {_t(loading ? "Uploading..." : "Upload Images")}
           </Button>
         </form>
       </CardContent>

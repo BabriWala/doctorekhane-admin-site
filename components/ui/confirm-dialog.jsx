@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,16 +24,18 @@ export function ConfirmDialog({
   loading = false,
   children,
 }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogTitle>{_t(title)}</AlertDialogTitle>
+          <AlertDialogDescription>{_t(description)}</AlertDialogDescription>
         </AlertDialogHeader>
         {children && <div className="py-4">{children}</div>}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={loading}>{cancelText}</AlertDialogCancel>
+          <AlertDialogCancel disabled={loading}>{_t(cancelText)}</AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             disabled={loading}
@@ -40,7 +43,7 @@ export function ConfirmDialog({
               variant === "destructive" ? "bg-red-600 hover:bg-red-700" : ""
             }
           >
-            {loading ? "Processing..." : confirmText}
+            {_t(loading ? "Processing..." : confirmText)}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

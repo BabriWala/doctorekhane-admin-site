@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -20,6 +21,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
 export default function AvailabilityTab({ ambulanceId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
 
   const {
@@ -51,7 +54,7 @@ export default function AvailabilityTab({ ambulanceId }) {
         }
       } catch (error) {
         toast.error(
-          error.response?.data?.message || "Failed to fetch availability info",
+          _t(error.response?.data?.message || "Failed to fetch availability info"),
         );
       }
     };
@@ -63,12 +66,12 @@ export default function AvailabilityTab({ ambulanceId }) {
     try {
       const res = await api.put(`/ambulance/${ambulanceId}/availability`, data);
 
-      toast.success("Ambulance availability updated successfully"); // ✅ success toast
+      toast.success(_t("Ambulance availability updated successfully")); // ✅ success toast
 
       reset(res.data.data.availability);
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Failed to update availability",
+        _t(error.response?.data?.message || "Failed to update availability"),
       );
     } finally {
       setLoading(false);
@@ -78,23 +81,22 @@ export default function AvailabilityTab({ ambulanceId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Availability</CardTitle>
+        <CardTitle>{_t("Availability")}</CardTitle>
         <CardDescription>
-          Update ambulance availability information
-        </CardDescription>
+          {_t("Update ambulance availability information")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <Label>Available</Label>
+              <Label>{_t("Available")}</Label>
               <select
                 {...register("isAvailable")}
                 disabled={loading}
                 className="border rounded px-2 py-1 w-full bg-black"
               >
-                <option value={true}>Yes</option>
-                <option value={false}>No</option>
+                <option value={true}>{_t("Yes")}</option>
+                <option value={false}>{_t("No")}</option>
               </select>
             </div>
 
@@ -108,13 +110,13 @@ export default function AvailabilityTab({ ambulanceId }) {
             </div> */}
 
             <div className="md:col-span-2 space-y-1">
-              <Label>Notes</Label>
+              <Label>{_t("Notes")}</Label>
               <Textarea {...register("notes")} rows={4} disabled={loading} />
             </div>
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading ? "Updating..." : "Update Availability"}
+            {_t(loading ? "Updating..." : "Update Availability")}
           </Button>
         </form>
       </CardContent>

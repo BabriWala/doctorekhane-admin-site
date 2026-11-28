@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -31,6 +32,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function SpecializationTab({ doctorId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
   const [specializationList, setSpecializationList] = useState([]);
   const [editingId, setEditingId] = useState(null);
@@ -52,7 +55,7 @@ export default function SpecializationTab({ doctorId }) {
         const res = await api.get(`/doctor/${doctorId}`);
         setSpecializationList(res.data?.specialization || []);
       } catch {
-        toast.error("Failed to fetch specializations");
+        toast.error(_t("Failed to fetch specializations"));
       }
     };
 
@@ -65,10 +68,10 @@ export default function SpecializationTab({ doctorId }) {
     try {
       if (editingId) {
         await api.put(`/doctor/${doctorId}/specialization/${editingId}`, data);
-        toast.success("Specialization updated");
+        toast.success(_t("Specialization updated"));
       } else {
         await api.post(`/doctor/${doctorId}/specialization`, data);
-        toast.success("Specialization added");
+        toast.success(_t("Specialization added"));
       }
 
       const res = await api.get(`/doctor/${doctorId}`);
@@ -77,7 +80,7 @@ export default function SpecializationTab({ doctorId }) {
       reset();
       setEditingId(null);
     } catch {
-      toast.error("Failed to save specialization");
+      toast.error(_t("Failed to save specialization"));
     } finally {
       setLoading(false);
     }
@@ -89,11 +92,11 @@ export default function SpecializationTab({ doctorId }) {
     try {
       await api.delete(`/doctor/${doctorId}/specialization/${id}`);
 
-      toast.success("Specialization deleted");
+      toast.success(_t("Specialization deleted"));
 
       setSpecializationList((prev) => prev.filter((s) => s._id !== id));
     } catch {
-      toast.error("Failed to delete specialization");
+      toast.error(_t("Failed to delete specialization"));
     } finally {
       setDeleteLoading(false);
     }
@@ -111,8 +114,8 @@ export default function SpecializationTab({ doctorId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Specialization</CardTitle>
-        <CardDescription>Manage doctor’s specializations</CardDescription>
+        <CardTitle>{_t("Specialization")}</CardTitle>
+        <CardDescription>{_t("Manage doctor’s specializations")}</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -120,23 +123,23 @@ export default function SpecializationTab({ doctorId }) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Field</Label>
+              <Label>{_t("Field")}</Label>
               <Input {...register("field", { required: true })} />
-              {errors.field && <p className="text-red-500 text-sm">Required</p>}
+              {errors.field && <p className="text-red-500 text-sm">{_t("Required")}</p>}
             </div>
 
             <div>
-              <Label>Description</Label>
+              <Label>{_t("Description")}</Label>
               <Input {...register("description")} />
             </div>
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading
+            {_t(loading
               ? "Saving..."
               : editingId
                 ? "Update Specialization"
-                : "Add Specialization"}
+                : "Add Specialization")}
           </Button>
 
           {editingId && (
@@ -148,15 +151,14 @@ export default function SpecializationTab({ doctorId }) {
                 setEditingId(null);
               }}
             >
-              Cancel
-            </Button>
+              {_t("Cancel")}</Button>
           )}
         </form>
 
         {/* LIST */}
         <div className="space-y-4">
           {specializationList.length === 0 ? (
-            <p className="text-gray-500">No specialization records yet.</p>
+            <p className="text-gray-500">{_t("No specialization records yet.")}</p>
           ) : (
             specializationList.map((spec) => (
               <div
@@ -164,9 +166,9 @@ export default function SpecializationTab({ doctorId }) {
                 className="flex justify-between border p-3 rounded-lg"
               >
                 <div>
-                  <p className="font-medium">{spec.field}</p>
+                  <p className="font-medium">{_t(spec.field)}</p>
                   {spec.description && (
-                    <p className="text-sm text-gray-600">{spec.description}</p>
+                    <p className="text-sm text-gray-600">{_t(spec.description)}</p>
                   )}
                 </div>
 
@@ -177,37 +179,32 @@ export default function SpecializationTab({ doctorId }) {
                     size="sm"
                     onClick={() => handleEdit(spec)}
                   >
-                    Edit
-                  </Button>
+                    {_t("Edit")}</Button>
 
                   {/* DELETE CONFIRM */}
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button variant="destructive" size="sm">
-                        Delete
-                      </Button>
+                        {_t("Delete")}</Button>
                     </AlertDialogTrigger>
 
                     <AlertDialogContent>
                       <AlertDialogHeader>
                         <AlertDialogTitle>
-                          Delete Specialization
-                        </AlertDialogTitle>
+                          {_t("Delete Specialization")}</AlertDialogTitle>
 
                         <AlertDialogDescription>
-                          Are you sure you want to delete this specialization?
-                          This action cannot be undone.
-                        </AlertDialogDescription>
+                          {_t("Are you sure you want to delete this specialization? This action cannot be undone.")}</AlertDialogDescription>
                       </AlertDialogHeader>
 
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{_t("Cancel")}</AlertDialogCancel>
 
                         <AlertDialogAction
                           onClick={() => handleDelete(spec._id)}
                           disabled={deleteLoading}
                         >
-                          {deleteLoading ? "Deleting..." : "Delete"}
+                          {_t(deleteLoading ? "Deleting..." : "Delete")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>

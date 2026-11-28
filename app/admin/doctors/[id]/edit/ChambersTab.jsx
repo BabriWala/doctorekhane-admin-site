@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { toast } from "sonner";
@@ -41,6 +42,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function ChambersTab({ doctorId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const dayOrder = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
   const sortChambers = (items) => [...items].sort((a,b) => dayOrder.indexOf(a.day)-dayOrder.indexOf(b.day) || String(a.from).localeCompare(String(b.from)));
   const [loading, setLoading] = useState(false);
@@ -78,7 +81,7 @@ export default function ChambersTab({ doctorId }) {
         const res = await api.get(`/doctor/${doctorId}`);
         setChambers(sortChambers(res.data?.chambers || []));
       } catch {
-        toast.error("Failed to fetch chambers");
+        toast.error(_t("Failed to fetch chambers"));
       }
     };
 
@@ -91,10 +94,10 @@ export default function ChambersTab({ doctorId }) {
     try {
       if (editingId) {
         await api.put(`/doctor/${doctorId}/chamber/${editingId}`, data);
-        toast.success("Chamber updated");
+        toast.success(_t("Chamber updated"));
       } else {
         await api.post(`/doctor/${doctorId}/chamber`, data);
-        toast.success("Chamber added");
+        toast.success(_t("Chamber added"));
       }
 
       const res = await api.get(`/doctor/${doctorId}`);
@@ -103,7 +106,7 @@ export default function ChambersTab({ doctorId }) {
       reset();
       setEditingId(null);
     } catch {
-      toast.error("Failed to save chamber");
+      toast.error(_t("Failed to save chamber"));
     } finally {
       setLoading(false);
     }
@@ -115,11 +118,11 @@ export default function ChambersTab({ doctorId }) {
     try {
       await api.delete(`/doctor/${doctorId}/chamber/${id}`);
 
-      toast.success("Chamber deleted");
+      toast.success(_t("Chamber deleted"));
 
       setChambers((prev) => prev.filter((c) => c._id !== id));
     } catch {
-      toast.error("Failed to delete chamber");
+      toast.error(_t("Failed to delete chamber"));
     } finally {
       setDeleteLoading(false);
     }
@@ -147,8 +150,8 @@ export default function ChambersTab({ doctorId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Chambers</CardTitle>
-        <CardDescription>Manage doctor’s chambers</CardDescription>
+        <CardTitle>{_t("Chambers")}</CardTitle>
+        <CardDescription>{_t("Manage doctor’s chambers")}</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -156,17 +159,17 @@ export default function ChambersTab({ doctorId }) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Chamber Name <span className="text-red-600">*</span></Label>
+              <Label>{_t("Chamber Name")} <span className="text-red-600">*</span></Label>
               <Input {...register("chamberName", { required: true })} />
             </div>
 
             <div>
-              <Label>Contact Number</Label>
+              <Label>{_t("Contact Number")}</Label>
               <Input {...register("contactNumber")} />
             </div>
 
             <div>
-              <Label>Day <span className="text-red-600">*</span></Label>
+              <Label>{_t("Day")} <span className="text-red-600">*</span></Label>
               <Controller
                 control={control}
                 name="day"
@@ -174,7 +177,7 @@ export default function ChambersTab({ doctorId }) {
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select Day" />
+                      <SelectValue placeholder={"Select Day"} />
                     </SelectTrigger>
                     <SelectContent>
                       {[
@@ -197,47 +200,47 @@ export default function ChambersTab({ doctorId }) {
             </div>
 
             <div>
-              <Label>From <span className="text-red-600">*</span></Label>
-              <Controller name="from" control={control} rules={{ required: true }} render={({ field }) => <TimeInput label="From" value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} disabled={loading} />} />
+              <Label>{_t("From")} <span className="text-red-600">*</span></Label>
+              <Controller name="from" control={control} rules={{ required: true }} render={({ field }) => <TimeInput label={"From"} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} disabled={loading} />} />
             </div>
 
             <div>
-              <Label>To <span className="text-red-600">*</span></Label>
-              <Controller name="to" control={control} rules={{ required: true }} render={({ field }) => <TimeInput label="To" value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} disabled={loading} />} />
+              <Label>{_t("To")} <span className="text-red-600">*</span></Label>
+              <Controller name="to" control={control} rules={{ required: true }} render={({ field }) => <TimeInput label={"To"} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} disabled={loading} />} />
             </div>
 
             <div>
-              <Label>Street</Label>
+              <Label>{_t("Street")}</Label>
               <Input {...register("address.street")} />
             </div>
 
             <div>
-              <Label>City</Label>
+              <Label>{_t("City")}</Label>
               <Input {...register("address.city")} />
             </div>
 
             <div>
-              <Label>State</Label>
+              <Label>{_t("State")}</Label>
               <Input {...register("address.state")} />
             </div>
 
             <div>
-              <Label>Country</Label>
+              <Label>{_t("Country")}</Label>
               <Input {...register("address.country")} />
             </div>
 
             <div>
-              <Label>Zip</Label>
+              <Label>{_t("Zip")}</Label>
               <Input {...register("address.zip")} />
             </div>
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading
+            {_t(loading
               ? "Saving..."
               : editingId
                 ? "Update Chamber"
-                : "Add Chamber"}
+                : "Add Chamber")}
           </Button>
 
           {editingId && (
@@ -249,15 +252,14 @@ export default function ChambersTab({ doctorId }) {
                 setEditingId(null);
               }}
             >
-              Cancel
-            </Button>
+              {_t("Cancel")}</Button>
           )}
         </form>
 
         {/* LIST */}
         <div className="space-y-4">
           {chambers.length === 0 ? (
-            <p className="text-gray-500">No chambers yet.</p>
+            <p className="text-gray-500">{_t("No chambers yet.")}</p>
           ) : (
             chambers.map((c) => (
               <div
@@ -265,12 +267,12 @@ export default function ChambersTab({ doctorId }) {
                 className="flex justify-between border p-3 rounded-lg"
               >
                 <div>
-                  <p className="font-medium">{c.chamberName}</p>
+                  <p className="font-medium">{_t(c.chamberName)}</p>
                   <p className="text-sm text-gray-600">
-                    {c.day} | {formatTime(c.from)} - {formatTime(c.to)}
+                    {_t(c.day)} | {_t(formatTime(c.from))} - {_t(formatTime(c.to))}
                   </p>
                   <p className="text-xs text-gray-500">
-                    {c.address?.street}, {c.address?.city}, {c.address?.country}
+                    {_t(c.address?.street)}, {_t(c.address?.city)}, {_t(c.address?.country)}
                   </p>
                 </div>
 
@@ -281,35 +283,31 @@ export default function ChambersTab({ doctorId }) {
                     size="sm"
                     onClick={() => handleEdit(c)}
                   >
-                    Edit
-                  </Button>
+                    {_t("Edit")}</Button>
 
                   {/* DELETE CONFIRM */}
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button variant="destructive" size="sm">
-                        Delete
-                      </Button>
+                        {_t("Delete")}</Button>
                     </AlertDialogTrigger>
 
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Delete Chamber</AlertDialogTitle>
+                        <AlertDialogTitle>{_t("Delete Chamber")}</AlertDialogTitle>
 
                         <AlertDialogDescription>
-                          Are you sure you want to delete this chamber? This
-                          action cannot be undone.
-                        </AlertDialogDescription>
+                          {_t("Are you sure you want to delete this chamber? This action cannot be undone.")}</AlertDialogDescription>
                       </AlertDialogHeader>
 
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{_t("Cancel")}</AlertDialogCancel>
 
                         <AlertDialogAction
                           onClick={() => handleDelete(c._id)}
                           disabled={deleteLoading}
                         >
-                          {deleteLoading ? "Deleting..." : "Delete"}
+                          {_t(deleteLoading ? "Deleting..." : "Delete")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>

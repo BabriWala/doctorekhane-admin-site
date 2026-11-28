@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -26,6 +27,8 @@ import {
 } from "@/components/ui/select";
 
 export default function CreateDoctorPage() {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
@@ -56,10 +59,10 @@ export default function CreateDoctorPage() {
       await api.post("/doctor", {
         personalDetails: data,
       });
-      toast.success("Doctor created successfully");
+      toast.success(_t("Doctor created successfully"));
       router.push("/admin/doctors");
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to create doctor");
+      toast.error(_t(error.response?.data?.message || "Failed to create doctor"));
     } finally {
       setLoading(false);
     }
@@ -69,16 +72,15 @@ export default function CreateDoctorPage() {
     <div className="max-w-3xl mx-auto mt-10">
       <Card>
         <CardHeader>
-          <CardTitle>Create New Doctor</CardTitle>
+          <CardTitle>{_t("Create New Doctor")}</CardTitle>
           <CardDescription>
-            Fill in the personal details to add a new doctor
-          </CardDescription>
+            {_t("Fill in the personal details to add a new doctor")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <Label>First Name <span className="text-red-600">*</span></Label>
+                <Label>{_t("First Name")} <span className="text-red-600">*</span></Label>
                 <Input
                   {...register("firstName", {
                     required: "First Name is required",
@@ -87,18 +89,18 @@ export default function CreateDoctorPage() {
                 />
                 {errors.firstName && (
                   <p className="text-xs text-red-500">
-                    {errors.firstName.message}
+                    {_t(errors.firstName.message)}
                   </p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <Label>Middle Name</Label>
+                <Label>{_t("Middle Name")}</Label>
                 <Input {...register("middleName")} disabled={loading} />
               </div>
 
               <div className="space-y-1">
-                <Label>Last Name <span className="text-red-600">*</span></Label>
+                <Label>{_t("Last Name")} <span className="text-red-600">*</span></Label>
                 <Input
                   {...register("lastName", {
                     required: "Last Name is required",
@@ -107,13 +109,13 @@ export default function CreateDoctorPage() {
                 />
                 {errors.lastName && (
                   <p className="text-xs text-red-500">
-                    {errors.lastName.message}
+                    {_t(errors.lastName.message)}
                   </p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <Label>Gender <span className="text-red-600">*</span></Label>
+                <Label>{_t("Gender")} <span className="text-red-600">*</span></Label>
                 <input type="hidden" {...register("gender", { required: "Gender is required" })} />
                 <Select
                   value={watch("gender")}
@@ -121,17 +123,17 @@ export default function CreateDoctorPage() {
                   disabled={loading}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Gender" />
+                    <SelectValue placeholder={_t("Select Gender")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Male">Male</SelectItem>
-                    <SelectItem value="Female">Female</SelectItem>
-                    <SelectItem value="Other">Other</SelectItem>
+                    <SelectItem value="Male">{_t("Male")}</SelectItem>
+                    <SelectItem value="Female">{_t("Female")}</SelectItem>
+                    <SelectItem value="Other">{_t("Other")}</SelectItem>
                   </SelectContent>
                 </Select>
                 {errors.gender && (
                   <p className="text-xs text-red-500">
-                    {errors.gender.message}
+                    {_t(errors.gender.message)}
                   </p>
                 )}
               </div>
@@ -145,28 +147,28 @@ export default function CreateDoctorPage() {
               </div> */}
 
               <div className="space-y-1">
-                <Label>Phone <span className="text-red-600">*</span></Label>
+                <Label>{_t("Phone")} <span className="text-red-600">*</span></Label>
                 <Input required {...register("phone", { required: "Phone is required" })} disabled={loading} />
                 {errors.phone && (
-                  <p className="text-xs text-red-500">{errors.phone.message}</p>
+                  <p className="text-xs text-red-500">{_t(errors.phone.message)}</p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <Label>Email <span className="text-red-600">*</span></Label>
+                <Label>{_t("Email")} <span className="text-red-600">*</span></Label>
                 <Input type="email" required {...register("email", { required: "Email is required" })} disabled={loading} />
                 {errors.email && (
-                  <p className="text-xs text-red-500">{errors.email.message}</p>
+                  <p className="text-xs text-red-500">{_t(errors.email.message)}</p>
                 )}
               </div>
 
               <div className="md:col-span-2 space-y-1">
-                <Label>About</Label>
+                <Label>{_t("About")}</Label>
                 <Textarea {...register("about")} rows={4} disabled={loading} />
               </div>
 
               <div className="space-y-1">
-                <Label>Total Experience (years)</Label>
+                <Label>{_t("Total Experience (years)")}</Label>
                 <Input
                   type="number"
                   {...register("totalExperience")}
@@ -176,7 +178,7 @@ export default function CreateDoctorPage() {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating..." : "Create Doctor"}
+              {_t(loading ? "Creating..." : "Create Doctor")}
             </Button>
           </form>
         </CardContent>

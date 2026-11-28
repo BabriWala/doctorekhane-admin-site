@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client"
 
+import { LanguageProvider } from "@/lib/localization/language";
 import { useState } from "react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { ThemeProvider } from "next-themes"
@@ -23,7 +24,7 @@ export function ClientProviders({ children }) {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-        <AuthProvider>{children}</AuthProvider>
+        <LanguageProvider title="Admin Panel"><AuthProvider>{children}</AuthProvider></LanguageProvider>
       </ThemeProvider>
     </QueryClientProvider>
   )

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -26,6 +27,8 @@ import {
 } from "@/components/ui/select";
 
 export default function CreateHospitalForm() {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
@@ -74,10 +77,10 @@ export default function CreateHospitalForm() {
         is24Hours: Boolean(data.is24Hours), emergencyPhone: data.emergencyPhone, ambulancePhone: data.ambulancePhone, bedCount: Number(data.bedCount) || 0,
       });
 
-      toast.success("Hospital created successfully");
+      toast.success(_t("Hospital created successfully"));
       router.push("/admin/hospitals");
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to create hospital");
+      toast.error(_t(error.response?.data?.message || "Failed to create hospital"));
     } finally {
       setLoading(false);
     }
@@ -87,31 +90,31 @@ export default function CreateHospitalForm() {
     <div className="max-w-3xl mx-auto mt-10">
       <Card>
         <CardHeader>
-          <CardTitle>Create New Hospital</CardTitle>
-          <CardDescription>Fill in the hospital details</CardDescription>
+          <CardTitle>{_t("Create New Hospital")}</CardTitle>
+          <CardDescription>{_t("Fill in the hospital details")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             {/* Basic Info */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <Label>Name <span className="text-red-600">*</span></Label>
+                <Label>{_t("Name")} <span className="text-red-600">*</span></Label>
                 <Input
                   {...register("name", { required: "Name is required" })}
                   disabled={loading}
                 />
                 {errors.name && (
-                  <p className="text-xs text-red-500">{errors.name.message}</p>
+                  <p className="text-xs text-red-500">{_t(errors.name.message)}</p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <Label>Registration Number</Label>
+                <Label>{_t("Registration Number")}</Label>
                 <Input {...register("registrationNumber")} disabled={loading} />
               </div>
 
               <div className="space-y-1">
-                <Label>Type <span className="text-red-600">*</span></Label>
+                <Label>{_t("Type")} <span className="text-red-600">*</span></Label>
                 <input type="hidden" {...register("type", { required: "Type is required" })} />
                 <Select
                   value={watch("type")}
@@ -119,23 +122,23 @@ export default function CreateHospitalForm() {
                   disabled={loading}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Type" />
+                    <SelectValue placeholder={_t("Select Type")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Public">Public</SelectItem>
-                    <SelectItem value="Private">Private</SelectItem>
-                    <SelectItem value="Specialized">Specialized</SelectItem>
-                    <SelectItem value="Clinic">Clinic</SelectItem>
-                    <SelectItem value="Diagnostic Center">Diagnostic Center</SelectItem>
+                    <SelectItem value="Public">{_t("Public")}</SelectItem>
+                    <SelectItem value="Private">{_t("Private")}</SelectItem>
+                    <SelectItem value="Specialized">{_t("Specialized")}</SelectItem>
+                    <SelectItem value="Clinic">{_t("Clinic")}</SelectItem>
+                    <SelectItem value="Diagnostic Center">{_t("Diagnostic Center")}</SelectItem>
                   </SelectContent>
                 </Select>
                 {errors.type && (
-                  <p className="text-xs text-red-500">{errors.type.message}</p>
+                  <p className="text-xs text-red-500">{_t(errors.type.message)}</p>
                 )}
               </div>
 
               <div className="space-y-1">
-                <Label>Established Year</Label>
+                <Label>{_t("Established Year")}</Label>
                 <Input
                   type="number"
                   {...register("establishedYear")}
@@ -144,22 +147,22 @@ export default function CreateHospitalForm() {
               </div>
 
               <div className="md:col-span-2 space-y-1">
-                <Label>Description</Label>
+                <Label>{_t("Description")}</Label>
                 <Textarea
                   {...register("description")}
                   rows={4}
                   disabled={loading}
                 />
               </div>
-              <div className="md:col-span-2 space-y-1"><Label>Services</Label><Input {...register("servicesText")} placeholder="ICU, Emergency, MRI" /></div>
-              <div className="md:col-span-2 space-y-1"><Label>Facilities</Label><Input {...register("facilitiesText")} placeholder="Pharmacy, Parking, Cafeteria" /></div>
-              <div className="md:col-span-2 space-y-1"><Label>Insurance</Label><Input {...register("insuranceText")} placeholder="Provider A, Provider B" /></div>
-              <div className="md:col-span-2 space-y-1"><Label>Accreditations</Label><Input {...register("accreditationsText")} placeholder="NABH, ISO 9001" /></div>
-              <div className="space-y-1"><Label>Bed Count</Label><Input type="number" min="0" {...register("bedCount")} /></div>
-              <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("is24Hours")} /><span>Open 24 hours</span></label>
+              <div className="md:col-span-2 space-y-1"><Label>{_t("Services")}</Label><Input {...register("servicesText")} placeholder={_t("ICU, Emergency, MRI")} /></div>
+              <div className="md:col-span-2 space-y-1"><Label>{_t("Facilities")}</Label><Input {...register("facilitiesText")} placeholder={_t("Pharmacy, Parking, Cafeteria")} /></div>
+              <div className="md:col-span-2 space-y-1"><Label>{_t("Insurance")}</Label><Input {...register("insuranceText")} placeholder={_t("Provider A, Provider B")} /></div>
+              <div className="md:col-span-2 space-y-1"><Label>{_t("Accreditations")}</Label><Input {...register("accreditationsText")} placeholder={_t("NABH, ISO 9001")} /></div>
+              <div className="space-y-1"><Label>{_t("Bed Count")}</Label><Input type="number" min="0" {...register("bedCount")} /></div>
+              <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("is24Hours")} /><span>{_t("Open 24 hours")}</span></label>
 
               <div className="space-y-1">
-                <Label>Status <span className="text-red-600">*</span></Label>
+                <Label>{_t("Status")} <span className="text-red-600">*</span></Label>
                 <input type="hidden" {...register("status", { required: "Status is required" })} />
                 <Select
                   value={watch("status")}
@@ -167,36 +170,36 @@ export default function CreateHospitalForm() {
                   disabled={loading}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select Status" />
+                    <SelectValue placeholder={_t("Select Status")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Active">Active</SelectItem>
-                    <SelectItem value="Inactive">Inactive</SelectItem>
+                    <SelectItem value="Active">{_t("Active")}</SelectItem>
+                    <SelectItem value="Inactive">{_t("Inactive")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
 
-            <h3 className="text-lg font-semibold">Address</h3><div className="grid grid-cols-1 gap-4 md:grid-cols-2"><div><Label>Street</Label><Input {...register("street")} /></div><div><Label>City <span className="text-red-600">*</span></Label><Input required {...register("city", { required: "City is required" })} /></div><div><Label>State</Label><Input {...register("state")} /></div><div><Label>Postal Code</Label><Input {...register("postalCode")} /></div><div><Label>Country</Label><Input {...register("country")} /></div></div>
+            <h3 className="text-lg font-semibold">{_t("Address")}</h3><div className="grid grid-cols-1 gap-4 md:grid-cols-2"><div><Label>{_t("Street")}</Label><Input {...register("street")} /></div><div><Label>{_t("City")} <span className="text-red-600">*</span></Label><Input required {...register("city", { required: "City is required" })} /></div><div><Label>{_t("State")}</Label><Input {...register("state")} /></div><div><Label>{_t("Postal Code")}</Label><Input {...register("postalCode")} /></div><div><Label>{_t("Country")}</Label><Input {...register("country")} /></div></div>
 
             {/* Contact */}
-            <h3 className="text-lg font-semibold mt-6">Contact</h3>
+            <h3 className="text-lg font-semibold mt-6">{_t("Contact")}</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <Label>Phone <span className="text-red-600">*</span></Label>
+                <Label>{_t("Phone")} <span className="text-red-600">*</span></Label>
                 <Input {...register("phone", { required: "Phone is required" })} required disabled={loading} />
               </div>
-              <div className="space-y-1"><Label>Website</Label><Input type="url" {...register("website")} /></div>
-              <div className="space-y-1"><Label>Emergency Phone</Label><Input {...register("emergencyPhone")} /></div>
-              <div className="space-y-1"><Label>Ambulance Phone</Label><Input {...register("ambulancePhone")} /></div>
+              <div className="space-y-1"><Label>{_t("Website")}</Label><Input type="url" {...register("website")} /></div>
+              <div className="space-y-1"><Label>{_t("Emergency Phone")}</Label><Input {...register("emergencyPhone")} /></div>
+              <div className="space-y-1"><Label>{_t("Ambulance Phone")}</Label><Input {...register("ambulancePhone")} /></div>
               <div className="space-y-1">
-                <Label>Email <span className="text-red-600">*</span></Label>
+                <Label>{_t("Email")} <span className="text-red-600">*</span></Label>
                 <Input type="email" {...register("email", { required: "Email is required" })} required disabled={loading} />
               </div>
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating..." : "Create Hospital"}
+              {_t(loading ? "Creating..." : "Create Hospital")}
             </Button>
           </form>
         </CardContent>

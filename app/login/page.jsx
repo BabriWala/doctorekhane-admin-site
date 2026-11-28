@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
@@ -21,6 +22,8 @@ import { motion } from "framer-motion";
 import { toast } from "sonner";
 
 export default function Login() {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -37,7 +40,7 @@ export default function Login() {
     const result = await login(email, password);
 
     if (result.success) {
-      toast.success(`Welcome back, ${result.user.name}!`);
+      toast.success(_t("Welcome back, {{p0}}!", {p0: (result.user.name)}));
       router.push("/admin");
     } else {
       setError(result.error);
@@ -55,21 +58,20 @@ export default function Login() {
       >
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl">Admin Login V2</CardTitle>
+            <CardTitle className="text-2xl">{_t("Admin Login V2")}</CardTitle>
             <CardDescription>
-              Enter your credentials to access the admin panel
-            </CardDescription>
+              {_t("Enter your credentials to access the admin panel")}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
                 <Alert variant="destructive">
-                  <AlertDescription>{error}</AlertDescription>
+                  <AlertDescription>{_t(error)}</AlertDescription>
                 </Alert>
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{_t("Email")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -81,7 +83,7 @@ export default function Login() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{_t("Password")}</Label>
                 <Input
                   id="password"
                   type="password"
@@ -93,7 +95,7 @@ export default function Login() {
               </div>
 
               <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? "Signing in..." : "Sign In"}
+                {_t(loading ? "Signing in..." : "Sign In")}
               </Button>
             </form>
           </CardContent>

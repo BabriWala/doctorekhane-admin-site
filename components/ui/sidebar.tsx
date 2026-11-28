@@ -1,5 +1,6 @@
 "use client"
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { VariantProps, cva } from "class-variance-authority"
@@ -263,6 +264,8 @@ const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const { toggleSidebar } = useSidebar()
 
   return (
@@ -279,7 +282,7 @@ const SidebarTrigger = React.forwardRef<
       {...props}
     >
       <PanelLeft />
-      <span className="sr-only">Toggle Sidebar</span>
+      <span className="sr-only">{_t("Toggle Sidebar")}</span>
     </Button>
   )
 })
@@ -289,16 +292,18 @@ const SidebarRail = React.forwardRef<
   HTMLButtonElement,
   React.ComponentProps<"button">
 >(({ className, ...props }, ref) => {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const { toggleSidebar } = useSidebar()
 
   return (
     <button
       ref={ref}
       data-sidebar="rail"
-      aria-label="Toggle Sidebar"
+      aria-label={_t("Toggle Sidebar")}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title="Toggle Sidebar"
+      title={_t("Toggle Sidebar")}
       className={cn(
         "absolute inset-y-0 z-20 hidden w-4 -translate-x-1/2 transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-sidebar-border group-data-[side=left]:-right-4 group-data-[side=right]:left-0 sm:flex",
         "[[data-side=left]_&]:cursor-w-resize [[data-side=right]_&]:cursor-e-resize",
@@ -553,6 +558,8 @@ const SidebarMenuButton = React.forwardRef<
     },
     ref
   ) => {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
     const Comp = asChild ? Slot : "button"
     const { isMobile, state } = useSidebar()
 
@@ -579,7 +586,7 @@ const SidebarMenuButton = React.forwardRef<
 
     return (
       <Tooltip>
-        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipTrigger asChild>{_t(button)}</TooltipTrigger>
         <TooltipContent
           side="right"
           align="center"

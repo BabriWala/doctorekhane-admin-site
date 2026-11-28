@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -19,6 +20,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
 export default function AddressTab({ ambulanceId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
 
   const {
@@ -42,7 +45,7 @@ export default function AddressTab({ ambulanceId }) {
         }
       } catch (error) {
         toast.error(
-          error.response?.data?.message || "Failed to fetch ambulance address",
+          _t(error.response?.data?.message || "Failed to fetch ambulance address"),
         );
       }
     };
@@ -54,11 +57,11 @@ export default function AddressTab({ ambulanceId }) {
     try {
       const res = await api.put(`/ambulance/${ambulanceId}/address`, data);
 
-      toast.success("Ambulance address updated successfully"); // ✅ success toast
+      toast.success(_t("Ambulance address updated successfully")); // ✅ success toast
 
       reset(res.data.data.address);
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to update address");
+      toast.error(_t(error.response?.data?.message || "Failed to update address"));
     } finally {
       setLoading(false);
     }
@@ -67,8 +70,8 @@ export default function AddressTab({ ambulanceId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Address</CardTitle>
-        <CardDescription>Update ambulance address details</CardDescription>
+        <CardTitle>{_t("Address")}</CardTitle>
+        <CardDescription>{_t("Update ambulance address details")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -88,7 +91,7 @@ export default function AddressTab({ ambulanceId }) {
               <Input {...register("area")} disabled={loading} />
             </div> */}
             <div className="space-y-1">
-              <Label>Address</Label>
+              <Label>{_t("Address")}</Label>
               <Input {...register("address")} disabled={loading} />
             </div>
             {/* <div className="space-y-1">
@@ -102,7 +105,7 @@ export default function AddressTab({ ambulanceId }) {
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading ? "Updating..." : "Update Address"}
+            {_t(loading ? "Updating..." : "Update Address")}
           </Button>
         </form>
       </CardContent>

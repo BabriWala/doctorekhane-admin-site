@@ -1,3 +1,4 @@
+import { localizeError } from "@/lib/localization/runtime";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
 import axios from "axios";
@@ -135,4 +136,9 @@ export const clearAccessToken = () => {
   accessToken = null;
 };
 
+// Translate response errors after authentication retries have completed.
+api.interceptors.response.use(response => response, error => {
+  if (error.response?.data?.message) error.response.data.message = localizeError(error.response.data.message);
+  return Promise.reject(error);
+});
 export default api;

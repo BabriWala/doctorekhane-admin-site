@@ -1,5 +1,6 @@
 "use client"
 
+import { useLanguage } from "@/lib/localization/language";
 import { useState } from "react"
 import { Sidebar } from "./sidebar"
 import { Topbar } from "./topbar"
@@ -8,6 +9,7 @@ import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/
 import { cn } from "@/lib/utils"
 
 export function AdminLayout({ children, className }) {
+  const { t } = useLanguage();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 
   return (
@@ -18,8 +20,8 @@ export function AdminLayout({ children, className }) {
 
       <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
         <SheetContent side="left" className="w-[min(18rem,85vw)] p-0 [&>button]:hidden">
-          <SheetTitle className="sr-only">Admin navigation</SheetTitle>
-          <SheetDescription className="sr-only">Choose an admin section</SheetDescription>
+          <SheetTitle className="sr-only">{t("Admin navigation")}</SheetTitle>
+          <SheetDescription className="sr-only">{t("Choose an admin section")}</SheetDescription>
           <Sidebar className="w-full" onNavigate={() => setMobileSidebarOpen(false)} />
         </SheetContent>
       </Sheet>

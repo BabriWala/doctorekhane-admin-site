@@ -1,7 +1,8 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
 "use client";
-import { formatTime, parseTime } from "@/lib/time";
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
+import { formatTime, parseTime, parseWeekday } from "@/lib/time";
 
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -28,6 +29,8 @@ import {
 } from "@/components/ui/select";
 
 export default function BasicInfoTab({ hospitalId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
 
   const {
@@ -80,7 +83,7 @@ export default function BasicInfoTab({ hospitalId }) {
 
 
         toast.error(
-          error.response?.data?.message || "Failed to fetch hospital details"
+          _t(error.response?.data?.message || "Failed to fetch hospital details")
         );
       }
     };
@@ -104,7 +107,7 @@ export default function BasicInfoTab({ hospitalId }) {
         facilities: String(data.facilitiesText || "").split(",").map((item) => item.trim()).filter(Boolean),
         insurance: String(data.insuranceText || "").split(",").map((item) => item.trim()).filter(Boolean),
         accreditations: String(data.accreditationsText || "").split(",").map((item) => item.trim()).filter(Boolean),
-        visitingHours: String(data.visitingHoursText || "").split("\n").map((line) => { const [day, open, close] = line.split("|").map((item) => item.trim()); return { day, open: open ? parseTime(open) : "", close: close ? parseTime(close) : "" }; }).filter((slot) => slot.day && slot.open && slot.close),
+        visitingHours: String(data.visitingHoursText || "").split("\n").map((line) => { const [day, open, close] = line.split("|").map((item) => item.trim()); return { day: parseWeekday(day), open: open ? parseTime(open) : "", close: close ? parseTime(close) : "" }; }).filter((slot) => slot.day && slot.open && slot.close),
         is24Hours: Boolean(data.is24Hours),
         emergencyPhone: data.emergencyPhone,
         ambulancePhone: data.ambulancePhone,
@@ -114,13 +117,13 @@ export default function BasicInfoTab({ hospitalId }) {
       await api.put(`/hospital/${hospitalId}/basic-info`, updatePayload);
 
 
-      toast.success("Hospital basic info updated successfully"); // ✅ success toast
+      toast.success(_t("Hospital basic info updated successfully")); // ✅ success toast
 
     } catch (error) {
 
 
       toast.error(
-        error.response?.data?.message || error.message || "Failed to update hospital info"
+        _t(error.response?.data?.message || error.message || "Failed to update hospital info")
       );
     } finally {
       setLoading(false);
@@ -130,60 +133,60 @@ export default function BasicInfoTab({ hospitalId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Basic Information</CardTitle>
-        <CardDescription>Update hospital’s basic information</CardDescription>
+        <CardTitle>{_t("Basic Information")}</CardTitle>
+        <CardDescription>{_t("Update hospital’s basic information")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <Label>Name *</Label>
+              <Label>{_t("Name *")}</Label>
               <Input
                 {...register("name", { required: "Name is required" })}
                 disabled={loading}
               />
               {errors.name && (
-                <p className="text-xs text-red-500">{errors.name.message}</p>
+                <p className="text-xs text-red-500">{_t(errors.name.message)}</p>
               )}
             </div>
-            <div className="space-y-1 md:col-span-2"><Label>Services</Label><Input {...register("servicesText")} placeholder="ICU, Emergency, MRI, Dialysis" disabled={loading} /></div>
-            <div className="space-y-1 md:col-span-2"><Label>Facilities</Label><Input {...register("facilitiesText")} placeholder="Pharmacy, Parking, Cafeteria" disabled={loading} /></div>
-            <div className="space-y-1 md:col-span-2"><Label>Accepted Insurance</Label><Input {...register("insuranceText")} placeholder="Provider A, Provider B" disabled={loading} /></div>
-            <div className="space-y-1 md:col-span-2"><Label>Accreditations</Label><Input {...register("accreditationsText")} placeholder="NABH, ISO 9001" disabled={loading} /></div>
-            <div className="space-y-1 md:col-span-2"><Label>Visiting Hours</Label><Textarea {...register("visitingHoursText")} rows={5} placeholder={"Sunday|09:00 AM|08:00 PM\nMonday|09:00 AM|08:00 PM"} disabled={loading} /><p className="text-xs text-muted-foreground">One line per day: Day|Opening time AM/PM|Closing time AM/PM</p></div>
-            <div className="space-y-1"><Label>Bed Count</Label><Input type="number" min="0" {...register("bedCount")} disabled={loading} /></div>
-            <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("is24Hours")} disabled={loading} /><span className="font-medium">Open 24 hours</span></label>
+            <div className="space-y-1 md:col-span-2"><Label>{_t("Services")}</Label><Input {...register("servicesText")} placeholder={_t("ICU, Emergency, MRI, Dialysis")} disabled={loading} /></div>
+            <div className="space-y-1 md:col-span-2"><Label>{_t("Facilities")}</Label><Input {...register("facilitiesText")} placeholder={_t("Pharmacy, Parking, Cafeteria")} disabled={loading} /></div>
+            <div className="space-y-1 md:col-span-2"><Label>{_t("Accepted Insurance")}</Label><Input {...register("insuranceText")} placeholder={_t("Provider A, Provider B")} disabled={loading} /></div>
+            <div className="space-y-1 md:col-span-2"><Label>{_t("Accreditations")}</Label><Input {...register("accreditationsText")} placeholder={_t("NABH, ISO 9001")} disabled={loading} /></div>
+            <div className="space-y-1 md:col-span-2"><Label>{_t("Visiting Hours")}</Label><Textarea {...register("visitingHoursText")} rows={5} placeholder={_t("Sunday|09:00 AM|08:00 PM\nMonday|09:00 AM|08:00 PM")} disabled={loading} /><p className="text-xs text-muted-foreground">{_t("One line per day: Day|Opening time AM/PM|Closing time AM/PM")}</p></div>
+            <div className="space-y-1"><Label>{_t("Bed Count")}</Label><Input type="number" min="0" {...register("bedCount")} disabled={loading} /></div>
+            <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("is24Hours")} disabled={loading} /><span className="font-medium">{_t("Open 24 hours")}</span></label>
 
             <div className="space-y-1">
-              <Label>Registration Number</Label>
+              <Label>{_t("Registration Number")}</Label>
               <Input {...register("registrationNumber")} disabled={loading} />
             </div>
 
             <div className="space-y-1">
-              <Label>Type *</Label>
+              <Label>{_t("Type *")}</Label>
               <Select
                 value={watch("type")}
                 onValueChange={(value) => setValue("type", value)}
                 disabled={loading}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Type" />
+                  <SelectValue placeholder={_t("Select Type")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Public">Public</SelectItem>
-                  <SelectItem value="Private">Private</SelectItem>
-                  <SelectItem value="Specialized">Specialized</SelectItem>
-                  <SelectItem value="Clinic">Clinic</SelectItem>
-                  <SelectItem value="Diagnostic Center">Diagnostic Center</SelectItem>
+                  <SelectItem value="Public">{_t("Public")}</SelectItem>
+                  <SelectItem value="Private">{_t("Private")}</SelectItem>
+                  <SelectItem value="Specialized">{_t("Specialized")}</SelectItem>
+                  <SelectItem value="Clinic">{_t("Clinic")}</SelectItem>
+                  <SelectItem value="Diagnostic Center">{_t("Diagnostic Center")}</SelectItem>
                 </SelectContent>
               </Select>
               {errors.type && (
-                <p className="text-xs text-red-500">{errors.type.message}</p>
+                <p className="text-xs text-red-500">{_t(errors.type.message)}</p>
               )}
             </div>
 
             <div className="space-y-1">
-              <Label>Established Year</Label>
+              <Label>{_t("Established Year")}</Label>
               <Input
                 type="number"
                 {...register("establishedYear")}
@@ -192,7 +195,7 @@ export default function BasicInfoTab({ hospitalId }) {
             </div>
 
             <div className="md:col-span-2 space-y-1">
-              <Label>Description</Label>
+              <Label>{_t("Description")}</Label>
               <Textarea
                 {...register("description")}
                 rows={4}
@@ -201,40 +204,40 @@ export default function BasicInfoTab({ hospitalId }) {
             </div>
 
             <div className="space-y-1">
-              <Label>Status *</Label>
+              <Label>{_t("Status *")}</Label>
               <Select
                 value={watch("status")}
                 onValueChange={(value) => setValue("status", value)}
                 disabled={loading}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Status" />
+                  <SelectValue placeholder={_t("Select Status")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Inactive">Inactive</SelectItem>
+                  <SelectItem value="Active">{_t("Active")}</SelectItem>
+                  <SelectItem value="Inactive">{_t("Inactive")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
-          <h3 className="text-lg font-semibold mt-6">Contact</h3>
+          <h3 className="text-lg font-semibold mt-6">{_t("Contact")}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <Label>Phone</Label>
+              <Label>{_t("Phone")}</Label>
               <Input {...register("phone")} disabled={loading} />
             </div>
 
             <div className="space-y-1">
-              <Label>Email</Label>
+              <Label>{_t("Email")}</Label>
               <Input type="email" {...register("email")} disabled={loading} />
             </div>
-            <div className="space-y-1"><Label>Emergency Phone</Label><Input {...register("emergencyPhone")} disabled={loading} /></div>
-            <div className="space-y-1"><Label>Ambulance Phone</Label><Input {...register("ambulancePhone")} disabled={loading} /></div>
+            <div className="space-y-1"><Label>{_t("Emergency Phone")}</Label><Input {...register("emergencyPhone")} disabled={loading} /></div>
+            <div className="space-y-1"><Label>{_t("Ambulance Phone")}</Label><Input {...register("ambulancePhone")} disabled={loading} /></div>
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading ? "Updating..." : "Update Info"}
+            {_t(loading ? "Updating..." : "Update Info")}
           </Button>
         </form>
       </CardContent>

@@ -1,6 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
 "use client";
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import RecordView from "@/components/RecordView";
 
 import Link from "next/link";
@@ -14,6 +15,8 @@ import api from "@/lib/api";
 import EntityActions from "@/components/EntityActions";
 
 export default function BloodDonorPage() {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [search, setSearch] = useState(""); // client-side search (current page only)
   const [address, setAddress] = useState("");
   const [bloodGroup, setBloodGroup] = useState("");
@@ -85,8 +88,8 @@ export default function BloodDonorPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Blood Donors</h1>
-          <p className="text-gray-500">Search and manage blood donors</p>
+          <h1 className="text-3xl font-bold">{_t("Blood Donors")}</h1>
+          <p className="text-gray-500">{_t("Search and manage blood donors")}</p>
         </div>
 
         <Button asChild>
@@ -94,8 +97,7 @@ export default function BloodDonorPage() {
             href="/admin/blood-donors/create"
             className="flex items-center gap-2"
           >
-            <Plus className="h-4 w-4" /> Add Donor
-          </Link>
+            <Plus className="h-4 w-4" /> {_t("Add Donor")}</Link>
         </Button>
       </div>
 
@@ -106,7 +108,7 @@ export default function BloodDonorPage() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <Input
             className="pl-10"
-            placeholder="Search name / address / phone (current page)"
+            placeholder={_t("Search name / address / phone (current page)")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -131,15 +133,15 @@ export default function BloodDonorPage() {
             resetToFirstPage();
           }}
         >
-          <option value="">All Groups</option>
-          <option value="A+">A+</option>
-          <option value="A-">A-</option>
-          <option value="B+">B+</option>
-          <option value="B-">B-</option>
-          <option value="AB+">AB+</option>
-          <option value="AB-">AB-</option>
-          <option value="O+">O+</option>
-          <option value="O-">O-</option>
+          <option value="">{_t("All Groups")}</option>
+          <option value="A+">{_t("A+")}</option>
+          <option value="A-">{_t("A-")}</option>
+          <option value="B+">{_t("B+")}</option>
+          <option value="B-">{_t("B-")}</option>
+          <option value="AB+">{_t("AB+")}</option>
+          <option value="AB-">{_t("AB-")}</option>
+          <option value="O+">{_t("O+")}</option>
+          <option value="O-">{_t("O-")}</option>
         </select>
 
         {/* Active */}
@@ -151,19 +153,19 @@ export default function BloodDonorPage() {
             resetToFirstPage();
           }}
         >
-          <option value="">All</option>
-          <option value="true">Published</option>
-          <option value="false">Pending / unpublished</option>
+          <option value="">{_t("All")}</option>
+          <option value="true">{_t("Published")}</option>
+          <option value="false">{_t("Pending / unpublished")}</option>
         </select>
       </div>
 
       {/* Status line */}
       <div className="flex items-center justify-between text-sm text-gray-500">
-        <div>{isFetching ? "Refreshing..." : ""}</div>
+        <div>{_t(isFetching ? "Refreshing..." : "")}</div>
 
         {/* Page size */}
         <div className="flex items-center gap-2">
-          <span>Rows:</span>
+          <span>{_t("Rows:")}</span>
           <select
             className="border rounded-md px-2 py-1 bg-white text-black dark:bg-gray-900 dark:text-white"
             value={limit}
@@ -186,23 +188,17 @@ export default function BloodDonorPage() {
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                Name
-              </th>
+                {_t("Name")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                Blood Group
-              </th>
+                {_t("Blood Group")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                Phone
-              </th>
+                {_t("Phone")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                Address
-              </th>
+                {_t("Address")}</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                Status
-              </th>
+                {_t("Status")}</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
-                Actions
-              </th>
+                {_t("Actions")}</th>
             </tr>
           </thead>
 
@@ -210,38 +206,35 @@ export default function BloodDonorPage() {
             {isLoading ? (
               <tr>
                 <td colSpan={6} className="text-center py-4 text-gray-500">
-                  Loading...
-                </td>
+                  {_t("Loading...")}</td>
               </tr>
             ) : error ? (
               <tr>
                 <td colSpan={6} className="text-center py-4 text-red-500">
-                  Failed to load donors
-                </td>
+                  {_t("Failed to load donors")}</td>
               </tr>
             ) : filteredDonors.length === 0 ? (
               <tr>
                 <td colSpan={6} className="text-center py-4 text-gray-500">
-                  No donors found.
-                </td>
+                  {_t("No donors found.")}</td>
               </tr>
             ) : (
               filteredDonors.map((d) => (
                 <tr key={d.id} className="hover:bg-gray-50">
-                  <td data-label="Name" className="px-6 py-4 font-medium text-gray-900"><div className="record-cell-value">
-                    <RecordView endpoint={`/blood-donor/admin/${d.id}`} title="Blood donor details">{d.name}</RecordView>
+                  <td data-label={_t("Name")} className="px-6 py-4 font-medium text-gray-900"><div className="record-cell-value">
+                    <RecordView endpoint={`/blood-donor/admin/${d.id}`} title={_t("Blood donor details")}>{_t(d.name)}</RecordView>
                   </div></td>
-                  <td data-label="Blood Group" className="px-6 py-4 text-gray-600"><div className="record-cell-value">{d.bloodGroup}</div></td>
-                  <td data-label="Phone" className="px-6 py-4 text-gray-600"><div className="record-cell-value">{d.phone}</div></td>
-                  <td data-label="Address" className="px-6 py-4 text-gray-600"><div className="record-cell-value">{d.address}</div></td>
-                  <td data-label="Status" className="px-6 py-4 text-center"><div className="record-cell-value">
+                  <td data-label={_t("Blood Group")} className="px-6 py-4 text-gray-600"><div className="record-cell-value">{_t(d.bloodGroup)}</div></td>
+                  <td data-label={_t("Phone")} className="px-6 py-4 text-gray-600"><div className="record-cell-value">{_t(d.phone)}</div></td>
+                  <td data-label={_t("Address")} className="px-6 py-4 text-gray-600"><div className="record-cell-value">{_t(d.address)}</div></td>
+                  <td data-label={_t("Status")} className="px-6 py-4 text-center"><div className="record-cell-value">
                     <Badge variant={d.isActive ? "default" : "secondary"}>
-                      {d.isActive ? "Published" : "Pending / unpublished"}
+                      {_t(d.isActive ? "Published" : "Pending / unpublished")}
                     </Badge>
                   </div></td>
 
-                  <td data-label="Actions" className="px-6 py-4 whitespace-nowrap text-center"><div className="record-cell-value">
-                    <RecordView endpoint={`/blood-donor/admin/${d.id}`} title="Blood donor details" /> <Link href={`/admin/blood-donors/${d.id}/edit`}>
+                  <td data-label={_t("Actions")} className="px-6 py-4 whitespace-nowrap text-center"><div className="record-cell-value">
+                    <RecordView endpoint={`/blood-donor/admin/${d.id}`} title={_t("Blood donor details")} /> <Link href={`/admin/blood-donors/${d.id}/edit`}>
                       <Button size="sm">
                         <Edit className="h-4 w-4" />
                       </Button>
@@ -258,9 +251,8 @@ export default function BloodDonorPage() {
       {/* ✅ Pagination Footer */}
       <div className="flex flex-col md:flex-row items-center justify-between gap-3">
         <div className="text-sm text-gray-600">
-          Total: <span className="font-medium">{pagination.totalItems}</span> •
-          Page <span className="font-medium">{pagination.currentPage}</span> of{" "}
-          <span className="font-medium">{pagination.totalPages}</span>
+          {_t("Total:")}<span className="font-medium">{_t(pagination.totalItems)}</span> {_t("• Page")}<span className="font-medium">{_t(pagination.currentPage)}</span>  {_t("of")}{_t(" ")}
+          <span className="font-medium">{_t(pagination.totalPages)}</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -270,8 +262,7 @@ export default function BloodDonorPage() {
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={pagination.currentPage <= 1}
           >
-            Prev
-          </Button>
+            {_t("Prev")}</Button>
 
           {/* simple page numbers (max 5) */}
           {Array.from(
@@ -290,7 +281,7 @@ export default function BloodDonorPage() {
                   }
                   onClick={() => setPage(pageNum)}
                 >
-                  {pageNum}
+                  {_t(pageNum)}
                 </Button>
               );
             },
@@ -304,8 +295,7 @@ export default function BloodDonorPage() {
             }
             disabled={pagination.currentPage >= pagination.totalPages}
           >
-            Next
-          </Button>
+            {_t("Next")}</Button>
         </div>
       </div>
     </div>

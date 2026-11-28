@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -28,6 +29,8 @@ import { useForm } from "react-hook-form";
 import { FileUpload } from "@/components/ui/FileUpload";
 
 export default function ProfilePage() {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const { user, getMe } = useAuth();
 
   const queryClient = useQueryClient();
@@ -52,12 +55,12 @@ export default function ProfilePage() {
       return response.data;
     },
     onSuccess: () => {
-      toast.success("Profile updated successfully"); // ✅ success toast
+      toast.success(_t("Profile updated successfully")); // ✅ success toast
 
       getMe(); // Refresh user data
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Failed to update profile");
+      toast.error(_t(error.response?.data?.message || "Failed to update profile"));
     },
   });
 
@@ -74,12 +77,12 @@ export default function ProfilePage() {
       return response.data;
     },
     onSuccess: () => {
-      toast.success("Profile photo updated successfully"); // ✅ success toast
+      toast.success(_t("Profile photo updated successfully")); // ✅ success toast
 
       getMe(); // Refresh user data
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Failed to upload photo");
+      toast.error(_t(error.response?.data?.message || "Failed to upload photo"));
     },
   });
 
@@ -88,11 +91,11 @@ export default function ProfilePage() {
       await api.delete("/auth/account", { data: { password } });
     },
     onSuccess: () => {
-      toast.success("Your account has been permanently deleted");
+      toast.success(_t("Your account has been permanently deleted"));
       // Auth provider will handle logout and redirect
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Failed to delete account");
+      toast.error(_t(error.response?.data?.message || "Failed to delete account"));
     },
   });
 
@@ -105,7 +108,7 @@ export default function ProfilePage() {
     });
 
     if (Object.keys(changes).length === 0) {
-      toast.success("No changes were made to update");
+      toast.success(_t("No changes were made to update"));
 
       return;
     }
@@ -115,7 +118,7 @@ export default function ProfilePage() {
 
   const handleDeleteAccount = () => {
     if (!deletePassword) {
-      toast.error("Please enter your password to confirm account deletion");
+      toast.error(_t("Please enter your password to confirm account deletion"));
 
       return;
     }
@@ -127,24 +130,23 @@ export default function ProfilePage() {
       <AdminLayout>
         <div className="space-y-6 max-w-4xl">
           <div>
-            <h1 className="text-3xl font-bold">Profile</h1>
+            <h1 className="text-3xl font-bold">{_t("Profile")}</h1>
             <p className="text-muted-foreground">
-              Manage your account settings and preferences
-            </p>
+              {_t("Manage your account settings and preferences")}</p>
           </div>
 
           {/* Profile Photo */}
           <Card>
             <CardHeader>
-              <CardTitle>Profile Photo</CardTitle>
-              <CardDescription>Update your profile picture</CardDescription>
+              <CardTitle>{_t("Profile Photo")}</CardTitle>
+              <CardDescription>{_t("Update your profile picture")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
                 <Avatar className="h-24 w-24">
                   <AvatarImage src={user?.profilePhoto || "/placeholder.svg"} />
                   <AvatarFallback className="text-2xl">
-                    {user?.name?.charAt(0)?.toUpperCase() || "A"}
+                    {_t(user?.name?.charAt(0)?.toUpperCase() || "A")}
                   </AvatarFallback>
                 </Avatar>
                 <div className="min-w-0 w-full flex-1">
@@ -162,14 +164,14 @@ export default function ProfilePage() {
           {/* Personal Information */}
           <Card>
             <CardHeader>
-              <CardTitle>Personal Information</CardTitle>
-              <CardDescription>Update your personal details</CardDescription>
+              <CardTitle>{_t("Personal Information")}</CardTitle>
+              <CardDescription>{_t("Update your personal details")}</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="name">Full Name</Label>
+                    <Label htmlFor="name">{_t("Full Name")}</Label>
                     <Input
                       id="name"
                       {...register("name", { required: "Name is required" })}
@@ -177,18 +179,18 @@ export default function ProfilePage() {
                     />
                     {user?.name !== watchedValues.name && (
                       <p className="text-xs text-muted-foreground">
-                        Previous: {user?.name}
+                        {_t("Previous:")}{_t(user?.name)}
                       </p>
                     )}
                     {errors.name && (
                       <p className="text-xs text-red-500">
-                        {errors.name.message}
+                        {_t(errors.name.message)}
                       </p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email Address</Label>
+                    <Label htmlFor="email">{_t("Email Address")}</Label>
                     <Input
                       id="email"
                       type="email"
@@ -203,18 +205,18 @@ export default function ProfilePage() {
                     />
                     {user?.email !== watchedValues.email && (
                       <p className="text-xs text-muted-foreground">
-                        Previous: {user?.email}
+                        {_t("Previous:")}{_t(user?.email)}
                       </p>
                     )}
                     {errors.email && (
                       <p className="text-xs text-red-500">
-                        {errors.email.message}
+                        {_t(errors.email.message)}
                       </p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="phone">Phone Number</Label>
+                    <Label htmlFor="phone">{_t("Phone Number")}</Label>
                     <Input
                       id="phone"
                       {...register("phone", {
@@ -227,18 +229,18 @@ export default function ProfilePage() {
                     />
                     {user?.phone !== watchedValues.phone && (
                       <p className="text-xs text-muted-foreground">
-                        Previous: {user?.phone || "Not set"}
+                        {_t("Previous:")}{_t(user?.phone || "Not set")}
                       </p>
                     )}
                     {errors.phone && (
                       <p className="text-xs text-red-500">
-                        {errors.phone.message}
+                        {_t(errors.phone.message)}
                       </p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="passportNumber">Passport Number</Label>
+                    <Label htmlFor="passportNumber">{_t("Passport Number")}</Label>
                     <Input
                       id="passportNumber"
                       {...register("passportNumber")}
@@ -246,7 +248,7 @@ export default function ProfilePage() {
                     />
                     {user?.passportNumber !== watchedValues.passportNumber && (
                       <p className="text-xs text-muted-foreground">
-                        Previous: {user?.passportNumber || "Not set"}
+                        {_t("Previous:")}{_t(user?.passportNumber || "Not set")}
                       </p>
                     )}
                   </div>
@@ -254,7 +256,7 @@ export default function ProfilePage() {
 
                 <Button type="submit" disabled={updateMutation.isLoading}>
                   <Save className="h-4 w-4 mr-2" />
-                  {updateMutation.isLoading ? "Saving..." : "Save Changes"}
+                  {_t(updateMutation.isLoading ? "Saving..." : "Save Changes")}
                 </Button>
               </form>
             </CardContent>
@@ -265,27 +267,24 @@ export default function ProfilePage() {
           {/* Danger Zone */}
           <Card className="border-red-200">
             <CardHeader>
-              <CardTitle className="text-red-600">Danger Zone</CardTitle>
+              <CardTitle className="text-red-600">{_t("Danger Zone")}</CardTitle>
               <CardDescription>
-                Irreversible and destructive actions
-              </CardDescription>
+                {_t("Irreversible and destructive actions")}</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div className="flex items-center justify-between p-4 border border-red-200 rounded-lg">
                   <div>
-                    <h4 className="font-medium text-red-600">Delete Account</h4>
+                    <h4 className="font-medium text-red-600">{_t("Delete Account")}</h4>
                     <p className="text-sm text-muted-foreground">
-                      Permanently delete your account and all associated data
-                    </p>
+                      {_t("Permanently delete your account and all associated data")}</p>
                   </div>
                   <Button
                     variant="destructive"
                     onClick={() => setShowDeleteDialog(true)}
                   >
                     <Trash2 className="h-4 w-4 mr-2" />
-                    Delete Account
-                  </Button>
+                    {_t("Delete Account")}</Button>
                 </div>
               </div>
             </CardContent>
@@ -295,21 +294,21 @@ export default function ProfilePage() {
           <ConfirmDialog
             open={showDeleteDialog}
             onOpenChange={setShowDeleteDialog}
-            title="Delete Account"
-            description="This action cannot be undone. Please enter your password to confirm account deletion."
+            title={_t("Delete Account")}
+            description={_t("This action cannot be undone. Please enter your password to confirm account deletion.")}
             confirmText="Delete Account"
             variant="destructive"
             onConfirm={handleDeleteAccount}
           >
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="deletePassword">Password</Label>
+                <Label htmlFor="deletePassword">{_t("Password")}</Label>
                 <Input
                   id="deletePassword"
                   type="password"
                   value={deletePassword}
                   onChange={(e) => setDeletePassword(e.target.value)}
-                  placeholder="Enter your password"
+                  placeholder={_t("Enter your password")}
                 />
               </div>
             </div>

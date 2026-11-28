@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import api from "@/lib/api";
@@ -15,6 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 
 export default function ProfilePictureTab({ donorId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
   const [preview, setPreview] = useState(null);
   const [profilePicture, setProfilePicture] = useState(null);
@@ -29,8 +32,8 @@ export default function ProfilePictureTab({ donorId }) {
         }
       } catch (error) {
         toast.error(
-          error.response?.data?.message ||
-            "Failed to fetch donor profile picture",
+          _t(error.response?.data?.message ||
+            "Failed to fetch donor profile picture"),
         );
       }
     };
@@ -50,7 +53,7 @@ export default function ProfilePictureTab({ donorId }) {
     e.preventDefault();
     const fileInput = e.target.elements.profilePicture;
     if (!fileInput.files[0]) {
-      toast.error("Please select a file first");
+      toast.error(_t("Please select a file first"));
       return;
     }
 
@@ -68,10 +71,10 @@ export default function ProfilePictureTab({ donorId }) {
       setProfilePicture(res.data.profilePicture);
       setPreview(null);
 
-      toast.success("Profile picture updated successfully"); // ✅ success toast
+      toast.success(_t("Profile picture updated successfully")); // ✅ success toast
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Failed to update profile picture",
+        _t(error.response?.data?.message || "Failed to update profile picture"),
       );
     } finally {
       setLoading(false);
@@ -81,23 +84,22 @@ export default function ProfilePictureTab({ donorId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Profile Picture</CardTitle>
+        <CardTitle>{_t("Profile Picture")}</CardTitle>
         <CardDescription>
-          Upload or update donor profile picture
-        </CardDescription>
+          {_t("Upload or update donor profile picture")}</CardDescription>
       </CardHeader>
       <CardContent>
         {/* Current Profile Picture */}
         {profilePicture && (
           <div className="mb-4">
-            <p className="text-sm text-gray-500 mb-2">Current Picture:</p>
+            <p className="text-sm text-gray-500 mb-2">{_t("Current Picture:")}</p>
             <img
               src={
                 profilePicture.startsWith("http")
                   ? profilePicture
                   : `${process.env.NEXT_PUBLIC_API_URL}${profilePicture}`
               }
-              alt="Profile"
+              alt={_t("Profile")}
               className="w-32 h-32 rounded object-cover border"
             />
           </div>
@@ -106,10 +108,10 @@ export default function ProfilePictureTab({ donorId }) {
         {/* Preview */}
         {preview && (
           <div className="mb-4">
-            <p className="text-sm text-gray-500 mb-2">Preview:</p>
+            <p className="text-sm text-gray-500 mb-2">{_t("Preview:")}</p>
             <img
               src={preview}
-              alt="Preview"
+              alt={_t("Preview")}
               className="w-32 h-32 rounded object-cover border"
             />
           </div>
@@ -124,7 +126,7 @@ export default function ProfilePictureTab({ donorId }) {
             onChange={handleFileChange}
           />
           <Button type="submit" disabled={loading}>
-            {loading ? "Uploading..." : "Upload"}
+            {_t(loading ? "Uploading..." : "Upload")}
           </Button>
         </form>
       </CardContent>

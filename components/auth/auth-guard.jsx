@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
@@ -15,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
 export function AuthGuard({ children, requireAdmin = false }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const { loading, isAuthenticated, isAdmin } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -48,9 +51,8 @@ export function AuthGuard({ children, requireAdmin = false }) {
           <CardHeader>
             <CardTitle className="flex items-center justify-center gap-2">
               <Loader2 className="h-5 w-5 animate-spin" />
-              Loading...
-            </CardTitle>
-            <CardDescription>Verifying your authentication</CardDescription>
+              {_t("Loading...")}</CardTitle>
+            <CardDescription>{_t("Verifying your authentication")}</CardDescription>
           </CardHeader>
         </Card>
       </div>
@@ -65,12 +67,12 @@ export function AuthGuard({ children, requireAdmin = false }) {
             <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
               <AlertCircle className="h-6 w-6 text-red-600" />
             </div>
-            <CardTitle>Authentication Required</CardTitle>
-            <CardDescription>Please log in to access this page</CardDescription>
+            <CardTitle>{_t("Authentication Required")}</CardTitle>
+            <CardDescription>{_t("Please log in to access this page")}</CardDescription>
           </CardHeader>
           <CardContent>
             <Link href={"/login"}>
-              <Button className="w-full"> Go To Login</Button>
+              <Button className="w-full">  {_t("Go To Login")}</Button>
             </Link>
           </CardContent>
         </Card>
@@ -86,15 +88,13 @@ export function AuthGuard({ children, requireAdmin = false }) {
             <div className="mx-auto w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4">
               <AlertCircle className="h-6 w-6 text-red-600" />
             </div>
-            <CardTitle>Access Denied</CardTitle>
+            <CardTitle>{_t("Access Denied")}</CardTitle>
             <CardDescription>
-              You don't have permission to access this page
-            </CardDescription>
+              {_t("You don't have permission to access this page")}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button onClick={() => router.push("/admin")} className="w-full">
-              Go to Dashboard
-            </Button>
+              {_t("Go to Dashboard")}</Button>
           </CardContent>
         </Card>
       </div>

@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -27,6 +28,8 @@ import {
 } from "@/components/ui/select";
 
 export default function ProfessionalTab({ doctorId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
 
   const {
@@ -80,7 +83,7 @@ export default function ProfessionalTab({ doctorId }) {
         }
       } catch (error) {
         toast.error(
-          error.response?.data?.message || "Failed to fetch professional info",
+          _t(error.response?.data?.message || "Failed to fetch professional info"),
         );
       }
     };
@@ -98,10 +101,10 @@ export default function ProfessionalTab({ doctorId }) {
         services: splitList(data.servicesText),
         conditionsTreated: splitList(data.conditionsText),
       });
-      toast.success("Professional info updated");
+      toast.success(_t("Professional info updated"));
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Failed to update professional info",
+        _t(error.response?.data?.message || "Failed to update professional info"),
       );
     } finally {
       setLoading(false);
@@ -111,45 +114,45 @@ export default function ProfessionalTab({ doctorId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Professional Info</CardTitle>
-        <CardDescription>Update doctor’s professional details</CardDescription>
+        <CardTitle>{_t("Professional Info")}</CardTitle>
+        <CardDescription>{_t("Update doctor’s professional details")}</CardDescription>
       </CardHeader>
 
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1 md:col-span-2">
-              <Label htmlFor="allDegrees">All degrees</Label>
-              <Textarea id="allDegrees" {...register("allDegrees")} disabled={loading} placeholder="MBBS, BCS (Health), MCPS (Surgery), FCPS (Surgery)" rows={3} />
-              <p className="text-xs text-muted-foreground">Enter degree names only, separated by commas. Shown below the doctor’s name.</p>
+              <Label htmlFor="allDegrees">{_t("All degrees")}</Label>
+              <Textarea id="allDegrees" {...register("allDegrees")} disabled={loading} placeholder={_t("MBBS, BCS (Health), MCPS (Surgery), FCPS (Surgery)")} rows={3} />
+              <p className="text-xs text-muted-foreground">{_t("Enter degree names only, separated by commas. Shown below the doctor’s name.")}</p>
             </div>
             {/* Position */}
             <div className="space-y-1">
-              <Label>Position <span className="text-red-600">*</span></Label>
+              <Label>{_t("Position")} <span className="text-red-600">*</span></Label>
               <Input
                 {...register("position", { required: true })}
                 disabled={loading}
               />
               {errors.position && (
-                <p className="text-red-500 text-sm">Required</p>
+                <p className="text-red-500 text-sm">{_t("Required")}</p>
               )}
             </div>
 
             {/* Department */}
             <div className="space-y-1">
-              <Label>Department</Label>
+              <Label>{_t("Department")}</Label>
               <Input {...register("department")} disabled={loading} />
             </div>
 
             {/* Field */}
             <div className="space-y-1">
-              <Label>Field</Label>
+              <Label>{_t("Field")}</Label>
               <Input {...register("field")} disabled={loading} />
             </div>
 
             {/* Consultation Fee New */}
             <div className="space-y-1">
-              <Label>Consultation Fee 1st Visit</Label>
+              <Label>{_t("Consultation Fee 1st Visit")}</Label>
               <Input
                 type="number"
                 {...register("consultationFeeNew")}
@@ -159,7 +162,7 @@ export default function ProfessionalTab({ doctorId }) {
 
             {/* Consultation Fee Old */}
             <div className="space-y-1">
-              <Label>Consultation Fee 2nd Visit</Label>
+              <Label>{_t("Consultation Fee 2nd Visit")}</Label>
               <Input
                 type="number"
                 {...register("consultationFee")}
@@ -169,51 +172,51 @@ export default function ProfessionalTab({ doctorId }) {
 
             {/* ✅ FIXED STATUS SELECT */}
             <div className="space-y-1">
-              <Label>Status</Label>
+              <Label>{_t("Status")}</Label>
               <Select
                 disabled={loading}
                 value={statusValue}
                 onValueChange={(value) => setValue("status", value)}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select Status" />
+                  <SelectValue placeholder={_t("Select Status")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Inactive">Inactive</SelectItem>
-                  <SelectItem value="Suspended">Suspended</SelectItem>
-                  <SelectItem value="Retired">Retired</SelectItem>
+                  <SelectItem value="Active">{_t("Active")}</SelectItem>
+                  <SelectItem value="Inactive">{_t("Inactive")}</SelectItem>
+                  <SelectItem value="Suspended">{_t("Suspended")}</SelectItem>
+                  <SelectItem value="Retired">{_t("Retired")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             {/* Order */}
             <div className="space-y-1">
-              <Label>Order</Label>
+              <Label>{_t("Order")}</Label>
               <Input type="number" {...register("order")} disabled={loading} />
             </div>
 
             {/* License */}
             <div className="space-y-1">
-              <Label>License Number</Label>
+              <Label>{_t("License Number")}</Label>
               <Input {...register("licenseNumber")} disabled={loading} />
             </div>
 
             {/* NID */}
             <div className="space-y-1">
-              <Label>NID Number</Label>
+              <Label>{_t("NID Number")}</Label>
               <Input {...register("nidNumber")} disabled={loading} />
             </div>
-            <div className="space-y-1 md:col-span-2"><Label>Languages</Label><Input {...register("languagesText")} placeholder="Bangla, English, Hindi" disabled={loading} /><p className="text-xs text-muted-foreground">Separate multiple values with commas.</p></div>
-            <div className="space-y-1 md:col-span-2"><Label>Services</Label><Input {...register("servicesText")} placeholder="Consultation, ECG, Follow-up" disabled={loading} /></div>
-            <div className="space-y-1 md:col-span-2"><Label>Conditions Treated</Label><Input {...register("conditionsText")} placeholder="Hypertension, Heart disease" disabled={loading} /></div>
-            <div className="space-y-1"><Label>Total Patients</Label><Input type="number" min="0" {...register("totalPatients", { valueAsNumber: true })} disabled={loading} /></div>
-            <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("telemedicine")} disabled={loading} /><span><span className="block font-medium">Telemedicine</span><span className="text-xs text-muted-foreground">Allow video consultations</span></span></label>
-            <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("featured")} disabled={loading} /><span><span className="block font-medium">Featured doctor</span><span className="text-xs text-muted-foreground">Prioritize in discovery</span></span></label>
+            <div className="space-y-1 md:col-span-2"><Label>{_t("Languages")}</Label><Input {...register("languagesText")} placeholder={_t("Bangla, English, Hindi")} disabled={loading} /><p className="text-xs text-muted-foreground">{_t("Separate multiple values with commas.")}</p></div>
+            <div className="space-y-1 md:col-span-2"><Label>{_t("Services")}</Label><Input {...register("servicesText")} placeholder={_t("Consultation, ECG, Follow-up")} disabled={loading} /></div>
+            <div className="space-y-1 md:col-span-2"><Label>{_t("Conditions Treated")}</Label><Input {...register("conditionsText")} placeholder={_t("Hypertension, Heart disease")} disabled={loading} /></div>
+            <div className="space-y-1"><Label>{_t("Total Patients")}</Label><Input type="number" min="0" {...register("totalPatients", { valueAsNumber: true })} disabled={loading} /></div>
+            <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("telemedicine")} disabled={loading} /><span><span className="block font-medium">{_t("Telemedicine")}</span><span className="text-xs text-muted-foreground">{_t("Allow video consultations")}</span></span></label>
+            <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("featured")} disabled={loading} /><span><span className="block font-medium">{_t("Featured doctor")}</span><span className="text-xs text-muted-foreground">{_t("Prioritize in discovery")}</span></span></label>
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading ? "Updating..." : "Update Professional Info"}
+            {_t(loading ? "Updating..." : "Update Professional Info")}
           </Button>
         </form>
       </CardContent>

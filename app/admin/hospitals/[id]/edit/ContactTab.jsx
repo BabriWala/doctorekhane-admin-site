@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -19,6 +20,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 
 export default function ContactTab({ hospitalId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
 
   const {
@@ -46,7 +49,7 @@ export default function ContactTab({ hospitalId }) {
 
 
         toast.error(
-          error.response?.data?.message || "Failed to fetch contact info"
+          _t(error.response?.data?.message || "Failed to fetch contact info")
         );
       }
     };
@@ -58,14 +61,14 @@ export default function ContactTab({ hospitalId }) {
     try {
       const res = await api.put(`/hospital/${hospitalId}/contact`, data);
 
-      toast.success("Hospital contact updated successfully"); // ✅ success toast
+      toast.success(_t("Hospital contact updated successfully")); // ✅ success toast
 
       reset(res.data.contact);
     } catch (error) {
 
 
       toast.error(
-        error.response?.data?.message || "Failed to update contact info"
+        _t(error.response?.data?.message || "Failed to update contact info")
       );
     } finally {
       setLoading(false);
@@ -75,41 +78,41 @@ export default function ContactTab({ hospitalId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Hospital Contact</CardTitle>
-        <CardDescription>Update hospital contact information</CardDescription>
+        <CardTitle>{_t("Hospital Contact")}</CardTitle>
+        <CardDescription>{_t("Update hospital contact information")}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1">
-              <Label>Phone *</Label>
+              <Label>{_t("Phone *")}</Label>
               <Input
                 {...register("phone", { required: "Phone number is required" })}
                 disabled={loading}
               />
               {errors.phone && (
-                <p className="text-xs text-red-500">{errors.phone.message}</p>
+                <p className="text-xs text-red-500">{_t(errors.phone.message)}</p>
               )}
             </div>
             <div className="space-y-1">
-              <Label>Email *</Label>
+              <Label>{_t("Email *")}</Label>
               <Input
                 type="email"
                 {...register("email", { required: "Email is required" })}
                 disabled={loading}
               />
               {errors.email && (
-                <p className="text-xs text-red-500">{errors.email.message}</p>
+                <p className="text-xs text-red-500">{_t(errors.email.message)}</p>
               )}
             </div>
             <div className="space-y-1 md:col-span-2">
-              <Label>Website</Label>
+              <Label>{_t("Website")}</Label>
               <Input {...register("website")} disabled={loading} />
             </div>
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading ? "Updating..." : "Update Contact"}
+            {_t(loading ? "Updating..." : "Update Contact")}
           </Button>
         </form>
       </CardContent>

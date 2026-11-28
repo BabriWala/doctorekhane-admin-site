@@ -1,6 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
 "use client";
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import RecordView from "@/components/RecordView";
 
 import { useState } from "react";
@@ -16,6 +17,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PaginationBar } from "@/components/ui/pagination-bar";
 
 export default function DoctorsPage() {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [searchTerm, setSearchTerm] = useState("");
   const [deleteDoctor, setDeleteDoctor] = useState(null);
   const [page, setPage] = useState(1);
@@ -59,33 +62,32 @@ export default function DoctorsPage() {
     mutationFn: async (id) => await api.delete(`/doctor/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["doctors"] });
-      toast.success("Doctor deleted successfully");
+      toast.success(_t("Doctor deleted successfully"));
       setDeleteDoctor(null);
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Failed to delete doctor");
+      toast.error(_t(error.response?.data?.message || "Failed to delete doctor"));
     },
   });
   const featureMutation = useMutation({
     mutationFn: async (doctor) => api.put(`/doctor/${doctor.id}/professional`, { featured: !doctor.featured }),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["doctors"] }); toast.success("Top doctor status updated"); },
-    onError: (error) => toast.error(error.response?.data?.message || "Top doctor status could not be updated"),
+    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["doctors"] }); toast.success(_t("Top doctor status updated")); },
+    onError: (error) => toast.error(_t(error.response?.data?.message || "Top doctor status could not be updated")),
   });
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Doctors</h1>
-          <p className="text-gray-500">Active count matches the public directory. Inactive profiles are private.</p><select aria-label="Doctor status" className="mt-2 rounded border px-3 py-2" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="Active">Active (public)</option><option value="Inactive">Inactive</option><option value="all">All records</option></select>
+          <h1 className="text-3xl font-bold">{_t("Doctors")}</h1>
+          <p className="text-gray-500">{_t("Active count matches the public directory. Inactive profiles are private.")}</p><select aria-label={_t("Doctor status")} className="mt-2 rounded border px-3 py-2" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="Active">{_t("Active (public)")}</option><option value="Inactive">{_t("Inactive")}</option><option value="all">{_t("All records")}</option></select>
         </div>
         <Button asChild>
           <Link
             href="/admin/doctors/create"
             className="flex items-center gap-2"
           >
-            <Plus className="h-4 w-4" /> Add Doctor
-          </Link>
+            <Plus className="h-4 w-4" /> {_t("Add Doctor")}</Link>
         </Button>
       </div>
 
@@ -94,7 +96,7 @@ export default function DoctorsPage() {
         <div className="relative flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
           <Input
-            placeholder="Search doctors..."
+            placeholder={_t("Search doctors...")}
             value={searchTerm}
             onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
             className="pl-10"
@@ -107,63 +109,56 @@ export default function DoctorsPage() {
         <table className="mobile-record-table min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Serial</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Top Doctor</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{_t("Serial")}</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{_t("Top Doctor")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Name
-              </th>
+                {_t("Name")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Email
-              </th>
+                {_t("Email")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Phone
-              </th>
+                {_t("Phone")}</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Status
-              </th>
+                {_t("Status")}</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Actions
-              </th>
+                {_t("Actions")}</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {isLoading ? (
               <tr>
                 <td colSpan={7} className="text-center py-4 text-gray-500">
-                  Loading...
-                </td>
+                  {_t("Loading...")}</td>
               </tr>
             ) : flattenedDoctors.length === 0 ? (
               <tr>
                 <td colSpan={7} className="text-center py-4 text-gray-500">
-                  No doctors found.
-                </td>
+                  {_t("No doctors found.")}</td>
               </tr>
             ) : (
               flattenedDoctors.map((doc) => (
                 <tr key={doc.id} className="hover:bg-gray-50">
-                  <td data-label="Serial" className="px-6 py-4 text-gray-600"><div className="record-cell-value">{doc.order}</div></td>
-                  <td data-label="Top Doctor" className="px-6 py-4"><div className="record-cell-value"><Button size="sm" variant={doc.featured ? "default" : "outline"} disabled={featureMutation.isPending} onClick={() => featureMutation.mutate(doc)}>{doc.featured ? "Top" : "Set top"}</Button></div></td>
-                  <td data-label="Name" className="px-6 py-4 whitespace-nowrap font-medium text-gray-900"><div className="record-cell-value">
-                    <RecordView endpoint={`/doctor/${doc.id}`} title="Doctor details">{doc.firstName} {doc.middleName ? doc.middleName + " " : ""}{doc.lastName}</RecordView>
+                  <td data-label={_t("Serial")} className="px-6 py-4 text-gray-600"><div className="record-cell-value">{_t(doc.order)}</div></td>
+                  <td data-label={_t("Top Doctor")} className="px-6 py-4"><div className="record-cell-value"><Button size="sm" variant={doc.featured ? "default" : "outline"} disabled={featureMutation.isPending} onClick={() => featureMutation.mutate(doc)}>{_t(doc.featured ? "Top" : "Set top")}</Button></div></td>
+                  <td data-label={_t("Name")} className="px-6 py-4 whitespace-nowrap font-medium text-gray-900"><div className="record-cell-value">
+                    <RecordView endpoint={`/doctor/${doc.id}`} title={_t("Doctor details")}>{_t(doc.firstName)} {_t(doc.middleName ? doc.middleName + " " : "")}{_t(doc.lastName)}</RecordView>
                   </div></td>
-                  <td data-label="Email" className="px-6 py-4 whitespace-nowrap text-gray-600"><div className="record-cell-value">
-                    {doc.email}
+                  <td data-label={_t("Email")} className="px-6 py-4 whitespace-nowrap text-gray-600"><div className="record-cell-value">
+                    {_t(doc.email)}
                   </div></td>
-                  <td data-label="Phone" className="px-6 py-4 whitespace-nowrap text-gray-600"><div className="record-cell-value">
-                    {doc.phone}
+                  <td data-label={_t("Phone")} className="px-6 py-4 whitespace-nowrap text-gray-600"><div className="record-cell-value">
+                    {_t(doc.phone)}
                   </div></td>
-                  <td data-label="Status" className="px-6 py-4 whitespace-nowrap"><div className="record-cell-value">
+                  <td data-label={_t("Status")} className="px-6 py-4 whitespace-nowrap"><div className="record-cell-value">
                     <Badge
                       variant={
                         doc?.status === "Active" ? "default" : "secondary"
                       }
                     >
-                      {doc?.status}
+                      {_t(doc?.status)}
                     </Badge>
                   </div></td>
-                  <td data-label="Actions" className="px-6 py-4 whitespace-nowrap text-center flex justify-center gap-2"><div className="record-cell-value">
-                    <RecordView endpoint={`/doctor/${doc.id}`} title="Doctor details" />
+                  <td data-label={_t("Actions")} className="px-6 py-4 whitespace-nowrap text-center flex justify-center gap-2"><div className="record-cell-value">
+                    <RecordView endpoint={`/doctor/${doc.id}`} title={_t("Doctor details")} />
                     <Link href={`/admin/doctors/${doc.id}/edit`}>
                       <Button size="sm">
                         <Edit className="h-4 w-4" />
@@ -191,8 +186,8 @@ export default function DoctorsPage() {
       <ConfirmDialog
         open={!!deleteDoctor}
         onOpenChange={() => setDeleteDoctor(null)}
-        title="Delete Doctor"
-        description={`Are you sure you want to delete "${deleteDoctor?.firstName} ${deleteDoctor?.lastName}"? This action cannot be undone.`}
+        title={_t("Delete Doctor")}
+        description={_t("Are you sure you want to delete \"{{p0}} {{p1}}\"? This action cannot be undone.", {p0: (deleteDoctor?.firstName), p1: (deleteDoctor?.lastName)})}
         onConfirm={() => deleteMutation.mutate(deleteDoctor.id)}
         loading={deleteMutation.isLoading}
       />

@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import api from "@/lib/api";
@@ -15,6 +16,8 @@ import {
 import { Button } from "@/components/ui/button";
 
 export default function LogoTab({ hospitalId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
   const [preview, setPreview] = useState(null);
   const [logo, setLogo] = useState(null);
@@ -29,7 +32,7 @@ export default function LogoTab({ hospitalId }) {
         }
       } catch (error) {
         toast.error(
-          error.response?.data?.message || "Failed to fetch hospital logo"
+          _t(error.response?.data?.message || "Failed to fetch hospital logo")
         );
       }
     };
@@ -49,7 +52,7 @@ export default function LogoTab({ hospitalId }) {
     e.preventDefault();
     const fileInput = e.target.elements.logo;
     if (!fileInput.files[0]) {
-      toast.success("Please select a file first");
+      toast.success(_t("Please select a file first"));
 
       return;
     }
@@ -66,10 +69,10 @@ export default function LogoTab({ hospitalId }) {
       setLogo(res.data.logo);
       setPreview(null);
 
-      toast.success("Hospital logo updated successfully"); // ✅ success toast
+      toast.success(_t("Hospital logo updated successfully")); // ✅ success toast
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Failed to update hospital logo"
+        _t(error.response?.data?.message || "Failed to update hospital logo")
       );
     } finally {
       setLoading(false);
@@ -79,21 +82,21 @@ export default function LogoTab({ hospitalId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Hospital Logo</CardTitle>
-        <CardDescription>Upload or update hospital logo</CardDescription>
+        <CardTitle>{_t("Hospital Logo")}</CardTitle>
+        <CardDescription>{_t("Upload or update hospital logo")}</CardDescription>
       </CardHeader>
       <CardContent>
         {/* Current Logo */}
         {logo && (
           <div className="mb-4">
-            <p className="text-sm text-gray-500 mb-2">Current Logo:</p>
+            <p className="text-sm text-gray-500 mb-2">{_t("Current Logo:")}</p>
             <img
               src={
                 logo.startsWith("http")
                   ? logo
                   : `${process.env.NEXT_PUBLIC_API_URL}${logo}`
               }
-              alt="Logo"
+              alt={_t("Logo")}
               className="w-32 h-32 rounded object-cover border"
             />
           </div>
@@ -102,10 +105,10 @@ export default function LogoTab({ hospitalId }) {
         {/* Preview */}
         {preview && (
           <div className="mb-4">
-            <p className="text-sm text-gray-500 mb-2">Preview:</p>
+            <p className="text-sm text-gray-500 mb-2">{_t("Preview:")}</p>
             <img
               src={preview}
-              alt="Preview"
+              alt={_t("Preview")}
               className="w-32 h-32 rounded object-cover border"
             />
           </div>
@@ -120,7 +123,7 @@ export default function LogoTab({ hospitalId }) {
             onChange={handleFileChange}
           />
           <Button type="submit" disabled={loading}>
-            {loading ? "Uploading..." : "Upload"}
+            {_t(loading ? "Uploading..." : "Upload")}
           </Button>
         </form>
       </CardContent>

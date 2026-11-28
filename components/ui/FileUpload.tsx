@@ -1,5 +1,6 @@
 "use client"
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useCallback, useEffect, useRef } from "react"
 import { useDropzone } from "react-dropzone"
 import { UploadIcon, X, File } from "lucide-react"
@@ -21,6 +22,8 @@ export function Upload({
     multiple = false,
     className,
 }: UploadProps) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
     const [files, setFiles] = useState<(File & { preview?: string })[]>([])
     const [uploading, setUploading] = useState(false)
 
@@ -86,13 +89,12 @@ export function Upload({
                 <input {...getInputProps()} />
                 <UploadIcon className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                 {isDragActive ? (
-                    <p>Drop the files here...</p>
+                    <p>{_t("Drop the files here...")}</p>
                 ) : (
                     <div>
-                        <p className="text-lg font-medium">Drop files here or click to browse</p>
+                        <p className="text-lg font-medium">{_t("Drop files here or click to browse")}</p>
                         <p className="text-sm text-muted-foreground mt-2">
-                            Max file size: {Math.round(maxSize / 1024 / 1024)}MB
-                        </p>
+                            {_t("Max file size:")}{_t(Math.round(maxSize / 1024 / 1024))}{_t("MB")}</p>
                     </div>
                 )}
             </div>
@@ -104,25 +106,24 @@ export function Upload({
                             {file.type.startsWith("image/") ? (
                                 <img
                                     src={file.preview || "/placeholder.svg"}
-                                    alt={file.name}
+                                    alt={_t(file.name)}
                                     className="h-24 w-24 shrink-0 object-contain rounded"
                                 />
                             ) : (
                                 <File className="h-12 w-12 text-muted-foreground" />
                             )}
                             <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium truncate">{file.name}</p>
+                                <p className="text-sm font-medium truncate">{_t(file.name)}</p>
                                 <p className="text-xs text-muted-foreground">
-                                    {Math.round(file.size / 1024)} KB
-                                </p>
+                                    {_t(Math.round(file.size / 1024))} {_t("KB")}</p>
                             </div>
-                            <Button type="button" aria-label="Remove selected file" disabled={uploading} variant="ghost" size="sm" onClick={() => removeFile(index)}>
+                            <Button type="button" aria-label={_t("Remove selected file")} disabled={uploading} variant="ghost" size="sm" onClick={() => removeFile(index)}>
                                 <X className="h-4 w-4" />
                             </Button>
                         </div>
                     ))}
                     <Button type="button" onClick={handleUpload} disabled={uploading} className="w-full">
-                        {uploading ? "Uploading..." : "Upload Files"}
+                        {_t(uploading ? "Uploading..." : "Upload Files")}
                     </Button>
                 </div>
             )}

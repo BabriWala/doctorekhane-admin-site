@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -31,6 +32,8 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function ExperienceTab({ doctorId }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [loading, setLoading] = useState(false);
   const [experienceList, setExperienceList] = useState([]);
   const [editingId, setEditingId] = useState(null);
@@ -58,7 +61,7 @@ export default function ExperienceTab({ doctorId }) {
         const res = await api.get(`/doctor/${doctorId}`);
         setExperienceList(res.data?.experience || []);
       } catch {
-        toast.error("Failed to fetch experience");
+        toast.error(_t("Failed to fetch experience"));
       }
     };
 
@@ -71,10 +74,10 @@ export default function ExperienceTab({ doctorId }) {
     try {
       if (editingId) {
         await api.put(`/doctor/${doctorId}/experience/${editingId}`, data);
-        toast.success("Experience updated");
+        toast.success(_t("Experience updated"));
       } else {
         await api.post(`/doctor/${doctorId}/experience`, data);
-        toast.success("Experience added");
+        toast.success(_t("Experience added"));
       }
 
       const res = await api.get(`/doctor/${doctorId}`);
@@ -83,7 +86,7 @@ export default function ExperienceTab({ doctorId }) {
       reset();
       setEditingId(null);
     } catch {
-      toast.error("Failed to save experience");
+      toast.error(_t("Failed to save experience"));
     } finally {
       setLoading(false);
     }
@@ -95,11 +98,11 @@ export default function ExperienceTab({ doctorId }) {
     try {
       await api.delete(`/doctor/${doctorId}/experience/${id}`);
 
-      toast.success("Experience deleted");
+      toast.success(_t("Experience deleted"));
 
       setExperienceList((prev) => prev.filter((exp) => exp._id !== id));
     } catch {
-      toast.error("Failed to delete experience");
+      toast.error(_t("Failed to delete experience"));
     } finally {
       setDeleteLoading(false);
     }
@@ -120,8 +123,8 @@ export default function ExperienceTab({ doctorId }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Experience</CardTitle>
-        <CardDescription>Manage doctor’s work experience</CardDescription>
+        <CardTitle>{_t("Experience")}</CardTitle>
+        <CardDescription>{_t("Manage doctor’s work experience")}</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -129,37 +132,37 @@ export default function ExperienceTab({ doctorId }) {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mb-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <Label>Hospital Name</Label>
+              <Label>{_t("Hospital Name")}</Label>
               <Input {...register("hospitalName", { required: true })} />
             </div>
 
             <div>
-              <Label>Role</Label>
+              <Label>{_t("Role")}</Label>
               <Input {...register("role", { required: true })} />
             </div>
 
             <div>
-              <Label>Years</Label>
+              <Label>{_t("Years")}</Label>
               <Input type="number" {...register("years", { required: true })} />
             </div>
 
             <div>
-              <Label>From</Label>
+              <Label>{_t("From")}</Label>
               <Input type="date" {...register("from")} />
             </div>
 
             <div>
-              <Label>To</Label>
+              <Label>{_t("To")}</Label>
               <Input type="date" {...register("to")} />
             </div>
           </div>
 
           <Button type="submit" disabled={loading}>
-            {loading
+            {_t(loading
               ? "Saving..."
               : editingId
                 ? "Update Experience"
-                : "Add Experience"}
+                : "Add Experience")}
           </Button>
 
           {editingId && (
@@ -171,15 +174,14 @@ export default function ExperienceTab({ doctorId }) {
                 setEditingId(null);
               }}
             >
-              Cancel
-            </Button>
+              {_t("Cancel")}</Button>
           )}
         </form>
 
         {/* LIST */}
         <div className="space-y-4">
           {experienceList.length === 0 ? (
-            <p className="text-gray-500">No experience records yet.</p>
+            <p className="text-gray-500">{_t("No experience records yet.")}</p>
           ) : (
             experienceList.map((exp) => (
               <div
@@ -187,14 +189,13 @@ export default function ExperienceTab({ doctorId }) {
                 className="flex justify-between border p-3 rounded-lg"
               >
                 <div>
-                  <p className="font-medium">{exp.hospitalName}</p>
+                  <p className="font-medium">{_t(exp.hospitalName)}</p>
                   <p className="text-sm text-gray-600">
-                    {exp.role} — {exp.years} years
-                  </p>
+                    {_t(exp.role)} — {_t(exp.years)} {_t("years")}</p>
                   {exp.from && (
                     <p className="text-xs text-gray-500">
-                      {exp.from.split("T")[0]} →{" "}
-                      {exp.to ? exp.to.split("T")[0] : "Present"}
+                      {_t(exp.from.split("T")[0])} →{_t(" ")}
+                      {_t(exp.to ? exp.to.split("T")[0] : "Present")}
                     </p>
                   )}
                 </div>
@@ -206,35 +207,31 @@ export default function ExperienceTab({ doctorId }) {
                     size="sm"
                     onClick={() => handleEdit(exp)}
                   >
-                    Edit
-                  </Button>
+                    {_t("Edit")}</Button>
 
                   {/* DELETE CONFIRM */}
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <Button variant="destructive" size="sm">
-                        Delete
-                      </Button>
+                        {_t("Delete")}</Button>
                     </AlertDialogTrigger>
 
                     <AlertDialogContent>
                       <AlertDialogHeader>
-                        <AlertDialogTitle>Delete Experience</AlertDialogTitle>
+                        <AlertDialogTitle>{_t("Delete Experience")}</AlertDialogTitle>
 
                         <AlertDialogDescription>
-                          Are you sure you want to delete this experience? This
-                          action cannot be undone.
-                        </AlertDialogDescription>
+                          {_t("Are you sure you want to delete this experience? This action cannot be undone.")}</AlertDialogDescription>
                       </AlertDialogHeader>
 
                       <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogCancel>{_t("Cancel")}</AlertDialogCancel>
 
                         <AlertDialogAction
                           onClick={() => handleDelete(exp._id)}
                           disabled={deleteLoading}
                         >
-                          {deleteLoading ? "Deleting..." : "Delete"}
+                          {_t(deleteLoading ? "Deleting..." : "Delete")}
                         </AlertDialogAction>
                       </AlertDialogFooter>
                     </AlertDialogContent>

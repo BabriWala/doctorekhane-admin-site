@@ -1,6 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
 "use client";
+import { useLanguage as useInterfaceLanguage, getLocale } from "@/lib/localization/language";
 import { formatDateTime } from "@/lib/time";
 
 import { useState, useEffect } from "react";
@@ -33,23 +34,25 @@ import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import Link from "next/link";
 
-const FieldComparison = ({ label, previous, current }) => (
+const FieldComparison = ({ label, previous, current }) => { const { t: _t, locale: _locale } = useInterfaceLanguage(); return ((
   <div className="space-y-2">
-    <Label>{label}</Label>
+    <Label>{_t(label)}</Label>
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
-        <p className="text-sm text-muted-foreground">Previous</p>
-        <p className="font-medium">{previous || "N/A"}</p>
+        <p className="text-sm text-muted-foreground">{_t("Previous")}</p>
+        <p className="font-medium">{_t(previous || "N/A")}</p>
       </div>
       <div>
-        <p className="text-sm text-muted-foreground">New</p>
-        <p className="font-medium">{current || "N/A"}</p>
+        <p className="text-sm text-muted-foreground">{_t("New")}</p>
+        <p className="font-medium">{_t(current || "N/A")}</p>
       </div>
     </div>
   </div>
-);
+)); };
 
 export default function UserDetailPage({ params }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const { id } = params;
 
   const router = useRouter();
@@ -97,7 +100,7 @@ export default function UserDetailPage({ params }) {
       return response.data;
     },
     onSuccess: () => {
-      toast.success("User updated successfully"); // ✅ success toast
+      toast.success(_t("User updated successfully")); // ✅ success toast
 
       queryClient.invalidateQueries(["user", id]);
       queryClient.invalidateQueries(["users"]);
@@ -105,7 +108,7 @@ export default function UserDetailPage({ params }) {
       setShowConfirmDialog(false);
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Failed to update user");
+      toast.error(_t(error.response?.data?.message || "Failed to update user"));
     },
   });
 
@@ -114,12 +117,12 @@ export default function UserDetailPage({ params }) {
       await api.delete(`/users/admin/${id}`);
     },
     onSuccess: () => {
-      toast.success("User deleted successfully"); // ✅ success toast
+      toast.success(_t("User deleted successfully")); // ✅ success toast
 
       router.push("/admin/users");
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Failed to delete user");
+      toast.error(_t(error.response?.data?.message || "Failed to delete user"));
     },
   });
 
@@ -129,13 +132,13 @@ export default function UserDetailPage({ params }) {
       return response.data;
     },
     onSuccess: () => {
-      toast.success("User status updated successfully"); // ✅ success toast
+      toast.success(_t("User status updated successfully")); // ✅ success toast
 
       queryClient.invalidateQueries(["user", id]);
       queryClient.invalidateQueries(["users"]);
     },
     onError: (error) => {
-      toast.error(error.response?.data?.message || "Failed to update status");
+      toast.error(_t(error.response?.data?.message || "Failed to update status"));
     },
   });
 
@@ -150,7 +153,7 @@ export default function UserDetailPage({ params }) {
     });
 
     if (Object.keys(changes).length === 0) {
-      toast.error("No changes were made to update");
+      toast.error(_t("No changes were made to update"));
 
       setIsEditing(false);
       return;
@@ -193,12 +196,11 @@ export default function UserDetailPage({ params }) {
   if (!user) {
     return (
       <div className="text-center py-12">
-        <h2 className="text-2xl font-bold">User not found</h2>
+        <h2 className="text-2xl font-bold">{_t("User not found")}</h2>
         <p className="text-muted-foreground mt-2">
-          The user you're looking for doesn't exist.
-        </p>
+          {_t("The user you're looking for doesn't exist.")}</p>
         <Button asChild className="mt-4">
-          <Link href="/admin/users">Back to Users</Link>
+          <Link href="/admin/users">{_t("Back to Users")}</Link>
         </Button>
       </div>
     );
@@ -211,19 +213,18 @@ export default function UserDetailPage({ params }) {
           <Button variant="ghost" size="sm" asChild>
             <Link href="/admin/users">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Back to Users
-            </Link>
+              {_t("Back to Users")}</Link>
           </Button>
           <div>
-            <h1 className="text-3xl font-bold">{user.name}</h1>
-            <p className="text-muted-foreground">{user.email}</p>
+            <h1 className="text-3xl font-bold">{_t(user.name)}</h1>
+            <p className="text-muted-foreground">{_t(user.email)}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <Badge variant={user.status === "active" ? "default" : "destructive"}>
-            {user.status}
+            {_t(user.status)}
           </Badge>
-          <Badge variant="secondary">{user.role}</Badge>
+          <Badge variant="secondary">{_t(user.role)}</Badge>
         </div>
       </div>
 
@@ -232,8 +233,7 @@ export default function UserDetailPage({ params }) {
           <>
             <Button onClick={() => setIsEditing(true)}>
               <Edit className="h-4 w-4 mr-2" />
-              Edit User
-            </Button>
+              {_t("Edit User")}</Button>
             <Button
               variant="outline"
               onClick={() =>
@@ -243,19 +243,18 @@ export default function UserDetailPage({ params }) {
               }
               disabled={statusMutation.isLoading}
             >
-              {statusMutation.isLoading
+              {_t(statusMutation.isLoading
                 ? "Updating..."
                 : user.status === "active"
                 ? "Block User"
-                : "Unblock User"}
+                : "Unblock User")}
             </Button>
             <Button
               variant="destructive"
               onClick={() => setShowDeleteDialog(true)}
             >
               <Trash2 className="h-4 w-4 mr-2" />
-              Delete User
-            </Button>
+              {_t("Delete User")}</Button>
           </>
         ) : (
           <>
@@ -264,36 +263,35 @@ export default function UserDetailPage({ params }) {
               disabled={updateMutation.isLoading}
             >
               <Save className="h-4 w-4 mr-2" />
-              {updateMutation.isLoading ? "Saving..." : "Save Changes"}
+              {_t(updateMutation.isLoading ? "Saving..." : "Save Changes")}
             </Button>
             <Button variant="outline" onClick={handleCancel}>
               <X className="h-4 w-4 mr-2" />
-              Cancel
-            </Button>
+              {_t("Cancel")}</Button>
           </>
         )}
       </div>
 
       <Tabs defaultValue="details" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="bookings">Bookings</TabsTrigger>
-          <TabsTrigger value="visa-applications">Visa Applications</TabsTrigger>
+          <TabsTrigger value="details">{_t("Details")}</TabsTrigger>
+          <TabsTrigger value="bookings">{_t("Bookings")}</TabsTrigger>
+          <TabsTrigger value="visa-applications">{_t("Visa Applications")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="details">
           <Card>
             <CardHeader>
-              <CardTitle>User Information</CardTitle>
+              <CardTitle>{_t("User Information")}</CardTitle>
               <CardDescription>
-                {isEditing ? "Edit user details" : "View user details"}
+                {_t(isEditing ? "Edit user details" : "View user details")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
+                    <Label htmlFor="name">{_t("Name")}</Label>
                     {isEditing ? (
                       <div>
                         <Input
@@ -305,23 +303,23 @@ export default function UserDetailPage({ params }) {
                         {user.name !== watchedValues.name &&
                           watchedValues.name && (
                             <p className="text-xs text-muted-foreground mt-1">
-                              Previous:{" "}
-                              <span className="font-medium">{user.name}</span>
+                              {_t("Previous:")}{_t(" ")}
+                              <span className="font-medium">{_t(user.name)}</span>
                             </p>
                           )}
                         {errors.name && (
                           <p className="text-xs text-red-500">
-                            {errors.name.message}
+                            {_t(errors.name.message)}
                           </p>
                         )}
                       </div>
                     ) : (
-                      <p className="font-medium">{user.name}</p>
+                      <p className="font-medium">{_t(user.name)}</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="email">{_t("Email")}</Label>
                     {isEditing ? (
                       <div>
                         <Input
@@ -338,23 +336,23 @@ export default function UserDetailPage({ params }) {
                         {user.email !== watchedValues.email &&
                           watchedValues.email && (
                             <p className="text-xs text-muted-foreground mt-1">
-                              Previous:{" "}
-                              <span className="font-medium">{user.email}</span>
+                              {_t("Previous:")}{_t(" ")}
+                              <span className="font-medium">{_t(user.email)}</span>
                             </p>
                           )}
                         {errors.email && (
                           <p className="text-xs text-red-500">
-                            {errors.email.message}
+                            {_t(errors.email.message)}
                           </p>
                         )}
                       </div>
                     ) : (
-                      <p className="font-medium">{user.email}</p>
+                      <p className="font-medium">{_t(user.email)}</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="phone">Phone</Label>
+                    <Label htmlFor="phone">{_t("Phone")}</Label>
                     {isEditing ? (
                       <div>
                         <Input
@@ -368,25 +366,25 @@ export default function UserDetailPage({ params }) {
                         />
                         {user.phone !== watchedValues.phone && (
                           <p className="text-xs text-muted-foreground mt-1">
-                            Previous:{" "}
+                            {_t("Previous:")}{_t(" ")}
                             <span className="font-medium">
-                              {user.phone || "Not set"}
+                              {_t(user.phone || "Not set")}
                             </span>
                           </p>
                         )}
                         {errors.phone && (
                           <p className="text-xs text-red-500">
-                            {errors.phone.message}
+                            {_t(errors.phone.message)}
                           </p>
                         )}
                       </div>
                     ) : (
-                      <p className="font-medium">{user.phone || "Not set"}</p>
+                      <p className="font-medium">{_t(user.phone || "Not set")}</p>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="role">Role</Label>
+                    <Label htmlFor="role">{_t("Role")}</Label>
                     {isEditing ? (
                       <div>
                         <Select
@@ -397,32 +395,31 @@ export default function UserDetailPage({ params }) {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="user">User</SelectItem>
-                            <SelectItem value="admin">Admin</SelectItem>
+                            <SelectItem value="user">{_t("User")}</SelectItem>
+                            <SelectItem value="admin">{_t("Admin")}</SelectItem>
                             <SelectItem value="superadmin">
-                              Super Admin
-                            </SelectItem>
+                              {_t("Super Admin")}</SelectItem>
                           </SelectContent>
                         </Select>
                         {user.role !== watchedValues.role &&
                           watchedValues.role && (
                             <p className="text-xs text-muted-foreground mt-1">
-                              Previous:{" "}
+                              {_t("Previous:")}{_t(" ")}
                               <span className="font-medium capitalize">
-                                {user.role}
+                                {_t(user.role)}
                               </span>
                             </p>
                           )}
                       </div>
                     ) : (
                       <Badge variant="secondary" className="capitalize">
-                        {user.role}
+                        {_t(user.role)}
                       </Badge>
                     )}
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="passportNumber">Passport Number</Label>
+                    <Label htmlFor="passportNumber">{_t("Passport Number")}</Label>
                     {isEditing ? (
                       <div>
                         <Input
@@ -432,16 +429,16 @@ export default function UserDetailPage({ params }) {
                         {user.passportNumber !==
                           watchedValues.passportNumber && (
                           <p className="text-xs text-muted-foreground mt-1">
-                            Previous:{" "}
+                            {_t("Previous:")}{_t(" ")}
                             <span className="font-medium">
-                              {user.passportNumber || "Not set"}
+                              {_t(user.passportNumber || "Not set")}
                             </span>
                           </p>
                         )}
                       </div>
                     ) : (
                       <p className="font-medium">
-                        {user.passportNumber || "Not set"}
+                        {_t(user.passportNumber || "Not set")}
                       </p>
                     )}
                   </div>
@@ -451,15 +448,15 @@ export default function UserDetailPage({ params }) {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label>Created At</Label>
+                    <Label>{_t("Created At")}</Label>
                     <p className="font-medium">
-                      {formatDateTime(user.createdAt)}
+                      {_t(formatDateTime(user.createdAt))}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <Label>Last Updated</Label>
+                    <Label>{_t("Last Updated")}</Label>
                     <p className="font-medium">
-                      {formatDateTime(user.updatedAt)}
+                      {_t(formatDateTime(user.updatedAt))}
                     </p>
                   </div>
                 </div>
@@ -471,8 +468,8 @@ export default function UserDetailPage({ params }) {
         <TabsContent value="bookings">
           <Card>
             <CardHeader>
-              <CardTitle>User Bookings</CardTitle>
-              <CardDescription>All bookings made by this user</CardDescription>
+              <CardTitle>{_t("User Bookings")}</CardTitle>
+              <CardDescription>{_t("All bookings made by this user")}</CardDescription>
             </CardHeader>
             <CardContent>
               {user.bookings?.length > 0 ? (
@@ -481,9 +478,9 @@ export default function UserDetailPage({ params }) {
                     <div key={booking.id} className="border rounded-lg p-4">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h4 className="font-medium">{booking.title}</h4>
+                          <h4 className="font-medium">{_t(booking.title)}</h4>
                           <p className="text-sm text-muted-foreground">
-                            {new Date(booking.date).toLocaleDateString()}
+                            {_t(new Date(booking.date).toLocaleDateString(getLocale()))}
                           </p>
                         </div>
                         <Badge
@@ -493,14 +490,14 @@ export default function UserDetailPage({ params }) {
                               : "secondary"
                           }
                         >
-                          {booking.status}
+                          {_t(booking.status)}
                         </Badge>
                       </div>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-muted-foreground">No bookings found</p>
+                <p className="text-muted-foreground">{_t("No bookings found")}</p>
               )}
             </CardContent>
           </Card>
@@ -509,10 +506,9 @@ export default function UserDetailPage({ params }) {
         <TabsContent value="visa-applications">
           <Card>
             <CardHeader>
-              <CardTitle>Visa Applications</CardTitle>
+              <CardTitle>{_t("Visa Applications")}</CardTitle>
               <CardDescription>
-                All visa applications submitted by this user
-              </CardDescription>
+                {_t("All visa applications submitted by this user")}</CardDescription>
             </CardHeader>
             <CardContent>
               {user.visaApplications?.length > 0 ? (
@@ -521,12 +517,12 @@ export default function UserDetailPage({ params }) {
                     <div key={application.id} className="border rounded-lg p-4">
                       <div className="flex justify-between items-start">
                         <div>
-                          <h4 className="font-medium">{application.country}</h4>
+                          <h4 className="font-medium">{_t(application.country)}</h4>
                           <p className="text-sm text-muted-foreground">
-                            Applied:{" "}
-                            {new Date(
+                            {_t("Applied:")}{_t(" ")}
+                            {_t(new Date(
                               application.createdAt
-                            ).toLocaleDateString()}
+                            ).toLocaleDateString(getLocale()))}
                           </p>
                         </div>
                         <Badge
@@ -536,7 +532,7 @@ export default function UserDetailPage({ params }) {
                               : "secondary"
                           }
                         >
-                          {application.status}
+                          {_t(application.status)}
                         </Badge>
                       </div>
                     </div>
@@ -544,8 +540,7 @@ export default function UserDetailPage({ params }) {
                 </div>
               ) : (
                 <p className="text-muted-foreground">
-                  No visa applications found
-                </p>
+                  {_t("No visa applications found")}</p>
               )}
             </CardContent>
           </Card>
@@ -556,8 +551,8 @@ export default function UserDetailPage({ params }) {
       <ConfirmDialog
         open={showConfirmDialog}
         onOpenChange={setShowConfirmDialog}
-        title="Confirm Changes"
-        description="You're about to update the following fields. Please review the changes:"
+        title={_t("Confirm Changes")}
+        description={_t("You're about to update the following fields. Please review the changes:")}
         confirmText="Update User"
         onConfirm={confirmUpdate}
         loading={updateMutation.isLoading}
@@ -567,8 +562,8 @@ export default function UserDetailPage({ params }) {
             <FieldComparison
               key={key}
               label={
-                key.charAt(0).toUpperCase() +
-                key.slice(1).replace(/([A-Z])/g, " $1")
+                _t(key.charAt(0).toUpperCase() +
+                key.slice(1).replace(/([A-Z])/g, " $1"))
               }
               previous={user[key]}
               current={value}
@@ -580,8 +575,8 @@ export default function UserDetailPage({ params }) {
       <ConfirmDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        title="Delete User"
-        description={`Are you sure you want to delete "${user.name}"? This action cannot be undone and will permanently remove all user data including bookings and visa applications.`}
+        title={_t("Delete User")}
+        description={_t("Are you sure you want to delete \"{{p0}}\"? This action cannot be undone and will permanently remove all user data including bookings and visa applications.", {p0: (user.name)})}
         confirmText="Delete User"
         cancelText="Cancel"
         variant="destructive"

@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PersonalDetailsTab from "./PersonalDetailsTab";
 import AddressTab from "./AddressTab";
@@ -14,19 +15,21 @@ import ChambersTab from "./ChambersTab";
 import { useParams } from "next/navigation";
 
 export default function DoctorEditPageClient() {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const { id } = useParams();
   return (
     <div className="min-w-0 sm:p-4">
       <Tabs defaultValue="personal-details" className="w-full">
         <TabsList>
-          <TabsTrigger value="personal-details">Personal Details</TabsTrigger>
-          <TabsTrigger value="address">Address</TabsTrigger>
-          <TabsTrigger value="profile-picture">Profile Picture</TabsTrigger>
-          <TabsTrigger value="education">Education</TabsTrigger>
-          <TabsTrigger value="experience">Experience</TabsTrigger>
-          <TabsTrigger value="specialization">Specialization</TabsTrigger>
-          <TabsTrigger value="chambers">Chambers</TabsTrigger>
-          <TabsTrigger value="professional">Professional</TabsTrigger>
+          <TabsTrigger value="personal-details">{_t("Personal Details")}</TabsTrigger>
+          <TabsTrigger value="address">{_t("Address")}</TabsTrigger>
+          <TabsTrigger value="profile-picture">{_t("Profile Picture")}</TabsTrigger>
+          <TabsTrigger value="education">{_t("Education")}</TabsTrigger>
+          <TabsTrigger value="experience">{_t("Experience")}</TabsTrigger>
+          <TabsTrigger value="specialization">{_t("Specialization")}</TabsTrigger>
+          <TabsTrigger value="chambers">{_t("Chambers")}</TabsTrigger>
+          <TabsTrigger value="professional">{_t("Professional")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="personal-details">

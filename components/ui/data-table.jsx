@@ -1,5 +1,6 @@
 "use client"
 
+import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,8 @@ export function DataTable({
   onExport,
   selectable = false,
 }) {
+  const { t: _t, locale: _locale } = useInterfaceLanguage();
+
   const [selectedRows, setSelectedRows] = useState(new Set())
   const [sortConfig, setSortConfig] = useState({ key: null, direction: "asc" })
 
@@ -50,10 +53,9 @@ export function DataTable({
     <div className="min-w-0 space-y-4">
       {selectedRows.size > 0 && (
         <div className="flex flex-wrap items-center gap-2 p-2 bg-muted rounded-md">
-          <span className="text-sm text-muted-foreground">{selectedRows.size} selected</span>
+          <span className="text-sm text-muted-foreground">{_t(selectedRows.size)}  {_t("selected")}</span>
           <Button size="sm" variant="outline" onClick={() => onBulkAction?.("delete", Array.from(selectedRows))}>
-            Delete Selected
-          </Button>
+            {_t("Delete Selected")}</Button>
         </div>
       )}
 
@@ -62,15 +64,14 @@ export function DataTable({
           {onExport && (
             <Button variant="outline" size="sm" onClick={onExport}>
               <Download className="h-4 w-4 mr-2" />
-              Export CSV
-            </Button>
+              {_t("Export CSV")}</Button>
           )}
         </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-2 lg:hidden">
-        {selectable && <label className="flex min-h-11 items-center gap-2 text-sm"><Checkbox checked={selectedRows.size === data.length && data.length > 0} onCheckedChange={handleSelectAll} />Select all records</label>}
-        {columns.filter(column => column.sortable).map(column => <Button key={column.key} size="sm" variant="outline" onClick={() => handleSort(column.key)}>Sort by {column.title}{sortConfig.key === column.key ? (sortConfig.direction === "asc" ? " ↑" : " ↓") : ""}</Button>)}
+        {selectable && <label className="flex min-h-11 items-center gap-2 text-sm"><Checkbox checked={selectedRows.size === data.length && data.length > 0} onCheckedChange={handleSelectAll} />{_t("Select all records")}</label>}
+        {columns.filter(column => column.sortable).map(column => <Button key={column.key} size="sm" variant="outline" onClick={() => handleSort(column.key)}>{_t("Sort by")} {_t(column.title)}{_t(sortConfig.key === column.key ? (sortConfig.direction === "asc" ? " ↑" : " ↓") : "")}</Button>)}
       </div>
       <div className="max-w-full overflow-x-auto rounded-md border">
         <Table className="mobile-record-table min-w-[760px]">
@@ -91,9 +92,9 @@ export function DataTable({
                   onClick={() => column.sortable && handleSort(column.key)}
                 >
                   <div className="flex items-center gap-2">
-                    {column.title}
+                    {_t(column.title)}
                     {column.sortable && sortConfig.key === column.key && (
-                      <span className="text-xs">{sortConfig.direction === "asc" ? "↑" : "↓"}</span>
+                      <span className="text-xs">{_t(sortConfig.direction === "asc" ? "↑" : "↓")}</span>
                     )}
                   </div>
                 </TableHead>
@@ -104,17 +105,17 @@ export function DataTable({
             {data.map((row) => (
               <TableRow key={row.id}>
                 {selectable && (
-                  <TableCell data-label="Select">
+                  <TableCell data-label={_t("Select")}>
                     <Checkbox
-                      aria-label="Select record"
+                      aria-label={_t("Select record")}
                       checked={selectedRows.has(row.id)}
                       onCheckedChange={(checked) => handleSelectRow(row.id, checked)}
                     />
                   </TableCell>
                 )}
                 {columns.map((column) => (
-                  <TableCell key={column.key} data-label={column.title}><div className="record-cell-value">
-                    {column.render ? column.render(row[column.key], row) : row[column.key]}</div>
+                  <TableCell key={column.key} data-label={_t(column.title)}><div className="record-cell-value">
+                    {_t(column.render ? column.render(row[column.key], row) : row[column.key])}</div>
                   </TableCell>
                 ))}
               </TableRow>
@@ -126,8 +127,7 @@ export function DataTable({
       {pagination && (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-sm text-muted-foreground">
-            Showing {pagination.from} to {pagination.to} of {pagination.total} results
-          </div>
+            {_t("Showing")}{_t(pagination.from)}  {_t("to")} {_t(pagination.to)}  {_t("of")} {_t(pagination.total)} {_t("results")}</div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               variant="outline"
@@ -135,11 +135,11 @@ export function DataTable({
               onClick={() => onPageChange?.(pagination.currentPage - 1)}
               disabled={pagination.currentPage <= 1}
             >
-              <span className="sr-only">Previous page</span><ChevronLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Previous</span>
+              <span className="sr-only">{_t("Previous page")}</span><ChevronLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">{_t("Previous")}</span>
             </Button>
             <span className="text-sm">
-              Page {pagination.currentPage} of {pagination.totalPages}
+              {_t("Page")}{_t(pagination.currentPage)}  {_t("of")} {_t(pagination.totalPages)}
             </span>
             <Button
               variant="outline"
@@ -147,8 +147,8 @@ export function DataTable({
               onClick={() => onPageChange?.(pagination.currentPage + 1)}
               disabled={pagination.currentPage >= pagination.totalPages}
             >
-              <span className="hidden sm:inline">Next</span>
-              <span className="sr-only">Next page</span><ChevronRight className="h-4 w-4" />
+              <span className="hidden sm:inline">{_t("Next")}</span>
+              <span className="sr-only">{_t("Next page")}</span><ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
