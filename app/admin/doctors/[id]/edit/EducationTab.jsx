@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -39,7 +40,7 @@ export default function EducationTab({ doctorId }) {
   const [editingId, setEditingId] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  const {
+  const { watch,
     register,
     handleSubmit,
     reset,
@@ -51,6 +52,8 @@ export default function EducationTab({ doctorId }) {
       yearOfCompletion: "",
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["degree","Degree"],["institution","Institution"]], "Doctors");
+
 
   // Fetch education
   useEffect(() => {
@@ -70,12 +73,15 @@ export default function EducationTab({ doctorId }) {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       if (editingId) {
         await api.put(`/doctor/${doctorId}/education/${editingId}`, data);
-        toast.success(_t("Education updated"));
+        await contentTranslations.sync();
+      toast.success(_t("Education updated"));
       } else {
         await api.post(`/doctor/${doctorId}/education`, data);
-        toast.success(_t("Education added"));
+        await contentTranslations.sync();
+      toast.success(_t("Education added"));
       }
 
       const res = await api.get(`/doctor/${doctorId}`);
@@ -147,7 +153,8 @@ export default function EducationTab({ doctorId }) {
             </div>
           </div>
 
-          <Button type="submit" disabled={loading}>
+          {contentTranslations.panel}
+            <Button type="submit" disabled={loading}>
             {_t(loading
               ? "Saving..."
               : editingId
@@ -166,6 +173,7 @@ export default function EducationTab({ doctorId }) {
             >
               {_t("Cancel")}</Button>
           )}
+
         </form>
 
         {/* LIST */}

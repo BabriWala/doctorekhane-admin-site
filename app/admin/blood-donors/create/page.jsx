@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -51,12 +52,16 @@ export default function CreateBloodDonorForm() {
       bloodGroup: "",
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["firstName","First Name"],["middleName","Middle Name"],["lastName","Last Name"],["$name","Full name"]], "Blood donors");
+
 
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       await api.post("/blood-donor/basic-info", data);
 
+      await contentTranslations.sync();
       toast.success(_t("Blood donor created successfully")); // ✅ success toast
 
       router.push("/admin/blood-donors");
@@ -167,10 +172,12 @@ export default function CreateBloodDonorForm() {
               </div>
             </div>
 
+            {contentTranslations.panel}
             <Button type="submit" className="w-full" disabled={loading}>
               {_t(loading ? "Creating..." : "Create Blood Donor")}
             </Button>
-          </form>
+
+        </form>
         </CardContent>
       </Card>
     </div>

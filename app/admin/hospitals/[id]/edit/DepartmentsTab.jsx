@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -28,7 +29,7 @@ export default function DepartmentsTab({ hospitalId }) {
   const [availableDoctors, setAvailableDoctors] = useState([]);
   const [selectedDoctors, setSelectedDoctors] = useState([]);
 
-  const {
+  const { watch,
     register,
     handleSubmit,
     reset,
@@ -36,6 +37,8 @@ export default function DepartmentsTab({ hospitalId }) {
   } = useForm({
     defaultValues: { name: "", servicesText: "" },
   });
+  const contentTranslations = useContentTranslations(watch(), [["name","Name"],["servicesText","Services","list"]], "Hospitals");
+
 
   // Fetch hospital departments
   useEffect(() => {
@@ -59,17 +62,20 @@ export default function DepartmentsTab({ hospitalId }) {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       if (editingId) {
         const res = await api.put(
           `/hospital/${hospitalId}/departments/${editingId}`,
           { name: data.name, services: String(data.servicesText || "").split(",").map((item) => item.trim()).filter(Boolean), doctors: selectedDoctors }
         );
 
-        toast.success(_t("Department updated"));
+        await contentTranslations.sync();
+      toast.success(_t("Department updated"));
       } else {
         const res = await api.post(`/hospital/${hospitalId}/departments`, { name: data.name, services: String(data.servicesText || "").split(",").map((item) => item.trim()).filter(Boolean), doctors: selectedDoctors });
 
-        toast.success(_t("Department added"));
+        await contentTranslations.sync();
+      toast.success(_t("Department added"));
       }
 
       // Refresh list
@@ -137,7 +143,8 @@ export default function DepartmentsTab({ hospitalId }) {
           </div>
           <div className="space-y-2"><Label>{_t("Doctors in this department")}</Label><div className="grid max-h-48 gap-2 overflow-y-auto rounded-md border p-3 md:grid-cols-2">{availableDoctors.map((doctor) => { const id = doctor._id || doctor.id; const name = `${doctor.personalDetails?.firstName || ""} ${doctor.personalDetails?.lastName || ""}`.trim(); return <label key={id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={selectedDoctors.includes(id)} onChange={(event) => setSelectedDoctors((current) => event.target.checked ? [...current, id] : current.filter((item) => item !== id))} />{_t(name || id)}</label>; })}</div></div>
 
-          <div className="flex gap-2">
+          {contentTranslations.panel}
+<div className="flex gap-2">
             <Button type="submit" disabled={loading}>
               {_t(loading
                 ? "Saving..."
@@ -158,6 +165,7 @@ export default function DepartmentsTab({ hospitalId }) {
                 {_t("Cancel")}</Button>
             )}
           </div>
+
         </form>
 
         {/* List */}

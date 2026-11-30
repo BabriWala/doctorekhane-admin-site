@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -47,12 +48,16 @@ export default function CreateAmbulanceForm() {
       driverLicense: "",
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["driverName","Driver name"]], "Ambulances");
+
 
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       await api.post("/ambulance", data);
 
+      await contentTranslations.sync();
       toast.success(_t("Ambulance created successfully")); // ✅ success toast
 
       router.push("/admin/ambulances");
@@ -135,10 +140,12 @@ export default function CreateAmbulanceForm() {
               </div>
             </div>
 
+            {contentTranslations.panel}
             <Button type="submit" className="w-full" disabled={loading}>
               {_t(loading ? "Creating..." : "Create Ambulance")}
             </Button>
-          </form>
+
+        </form>
         </CardContent>
       </Card>
     </div>

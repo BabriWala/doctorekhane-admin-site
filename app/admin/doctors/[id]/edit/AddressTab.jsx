@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -24,7 +25,7 @@ export default function AddressTab({ doctorId }) {
 
   const [loading, setLoading] = useState(false);
 
-  const {
+  const { watch,
     register,
     handleSubmit,
     reset,
@@ -38,6 +39,8 @@ export default function AddressTab({ doctorId }) {
       zip: "",
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["street","Street"],["city","City"],["district","District"],["state","State"],["country","Country"],["address","Address"]], "Doctors");
+
 
   // Fetch doctor's current address
   useEffect(() => {
@@ -57,7 +60,9 @@ export default function AddressTab({ doctorId }) {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       await api.put(`/doctor/${doctorId}/address`, data);
+      await contentTranslations.sync();
       toast.success(_t("Address updated successfully"));
     } catch (error) {
       toast.error(_t(error.response?.data?.message || "Failed to update address"));
@@ -97,9 +102,11 @@ export default function AddressTab({ doctorId }) {
             </div>
           </div>
 
-          <Button type="submit" disabled={loading}>
+          {contentTranslations.panel}
+            <Button type="submit" disabled={loading}>
             {_t(loading ? "Updating..." : "Update Address")}
           </Button>
+
         </form>
       </CardContent>
     </Card>

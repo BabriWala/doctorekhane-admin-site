@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useEffect, useState } from "react";
 import api from "@/lib/api";
@@ -35,12 +36,15 @@ export default function AmbulanceSettingsPage() {
       .catch(() => toast.error(_t("Could not load ambulance page settings")));
   }, []);
 
+  const contentTranslations = useContentTranslations(form, [...fields.filter(([key]) => key !== 'emergencyPhone'), ['emergencyTips','Safety tips']], 'Ambulance page');
   const save = async (event) => {
     event.preventDefault();
     setSaving(true);
     try {
+      await contentTranslations.save();
       const { data } = await api.put("/ambulance-page-settings", form);
       setForm(data.data);
+      await contentTranslations.sync();
       toast.success(_t("Ambulance page updated"));
     } catch (error) {
       toast.error(_t(error.response?.data?.message || "Could not save settings"));
@@ -58,7 +62,8 @@ export default function AmbulanceSettingsPage() {
         <p className="text-muted-foreground">{_t("Content saved here is shown immediately on the customer website.")}</p>
       </div>
       <form onSubmit={save}>
-        <Card>
+        {contentTranslations.panel}
+<Card>
           <CardHeader><CardTitle>{_t("Page content and service options")}</CardTitle></CardHeader>
           <CardContent className="space-y-5">
             {fields.map(([name, label]) => (

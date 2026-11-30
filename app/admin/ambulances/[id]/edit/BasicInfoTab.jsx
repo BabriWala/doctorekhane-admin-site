@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -46,6 +47,8 @@ export default function BasicInfoTab({ ambulanceId }) {
       driverLicense: "",
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["driverName","Driver name"]], "Ambulances");
+
 
   // Fetch ambulance data on mount
   useEffect(() => {
@@ -67,8 +70,10 @@ export default function BasicInfoTab({ ambulanceId }) {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       await api.put(`/ambulance/${ambulanceId}/basic-info`, data);
 
+      await contentTranslations.sync();
       toast.success(_t("Ambulance info updated successfully")); // ✅ success toast
     } catch (error) {
       toast.error(
@@ -147,9 +152,11 @@ export default function BasicInfoTab({ ambulanceId }) {
             </div>
           </div>
 
-          <Button type="submit" disabled={loading}>
+          {contentTranslations.panel}
+            <Button type="submit" disabled={loading}>
             {_t(loading ? "Updating..." : "Update Info")}
           </Button>
+
         </form>
       </CardContent>
     </Card>

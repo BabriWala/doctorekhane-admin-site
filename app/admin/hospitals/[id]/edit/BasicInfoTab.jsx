@@ -1,6 +1,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 //@ts-nocheck
 "use client";
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { formatTime, parseTime, parseWeekday } from "@/lib/time";
 
@@ -61,6 +62,8 @@ export default function BasicInfoTab({ hospitalId }) {
       bedCount: 0,
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["name","Name"],["description","Description"],["servicesText","Services","list"],["facilitiesText","Facilities","list"],["insuranceText","Insurance","list"],["accreditationsText","Accreditations","list"]], "Hospitals");
+
 
   // Fetch hospital data on mount
   useEffect(() => {
@@ -93,6 +96,7 @@ export default function BasicInfoTab({ hospitalId }) {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       // Only update basic info + contact, exclude logo/images
       const updatePayload = {
         name: data.name,
@@ -117,6 +121,7 @@ export default function BasicInfoTab({ hospitalId }) {
       await api.put(`/hospital/${hospitalId}/basic-info`, updatePayload);
 
 
+      await contentTranslations.sync();
       toast.success(_t("Hospital basic info updated successfully")); // ✅ success toast
 
     } catch (error) {
@@ -236,9 +241,11 @@ export default function BasicInfoTab({ hospitalId }) {
             <div className="space-y-1"><Label>{_t("Ambulance Phone")}</Label><Input {...register("ambulancePhone")} disabled={loading} /></div>
           </div>
 
-          <Button type="submit" disabled={loading}>
+          {contentTranslations.panel}
+            <Button type="submit" disabled={loading}>
             {_t(loading ? "Updating..." : "Update Info")}
           </Button>
+
         </form>
       </CardContent>
     </Card>

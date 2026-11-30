@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -52,6 +53,8 @@ export default function PersonalDetailsTab({ doctorId }) {
       totalExperience: 0,
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["firstName","First Name"],["middleName","Middle Name"],["lastName","Last Name"],["$name","Full name"],["about","About"]], "Doctors");
+
 
   // Fetch doctor data on mount
   useEffect(() => {
@@ -73,8 +76,10 @@ export default function PersonalDetailsTab({ doctorId }) {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       await api.put(`/doctor/${doctorId}/personal-details`, data);
 
+      await contentTranslations.sync();
       toast.success(_t("Personal details updated"));
     } catch (error) {
       toast.error(_t(error.response?.data?.message || "Failed to update details"));
@@ -175,9 +180,11 @@ export default function PersonalDetailsTab({ doctorId }) {
               />
             </div>
           </div>
-          <Button type="submit" disabled={loading}>
+          {contentTranslations.panel}
+            <Button type="submit" disabled={loading}>
             {_t(loading ? "Updating..." : "Update Details")}
           </Button>
+
         </form>
       </CardContent>
     </Card>

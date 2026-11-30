@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -59,6 +60,8 @@ export default function ProfessionalTab({ doctorId }) {
       totalPatients: 0,
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["allDegrees","Degrees"],["position","Position"],["department","Department"],["field","Field"],["languagesText","Languages","list"],["servicesText","Services","list"],["conditionsText","Conditions treated","list"]], "Doctors");
+
 
   const statusValue = watch("status");
 
@@ -94,6 +97,7 @@ export default function ProfessionalTab({ doctorId }) {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       const splitList = (value) => String(value || "").split(",").map((item) => item.trim()).filter(Boolean);
       await api.put(`/doctor/${doctorId}/professional`, {
         ...data,
@@ -101,6 +105,7 @@ export default function ProfessionalTab({ doctorId }) {
         services: splitList(data.servicesText),
         conditionsTreated: splitList(data.conditionsText),
       });
+      await contentTranslations.sync();
       toast.success(_t("Professional info updated"));
     } catch (error) {
       toast.error(
@@ -215,9 +220,11 @@ export default function ProfessionalTab({ doctorId }) {
             <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("featured")} disabled={loading} /><span><span className="block font-medium">{_t("Featured doctor")}</span><span className="text-xs text-muted-foreground">{_t("Prioritize in discovery")}</span></span></label>
           </div>
 
-          <Button type="submit" disabled={loading}>
+          {contentTranslations.panel}
+            <Button type="submit" disabled={loading}>
             {_t(loading ? "Updating..." : "Update Professional Info")}
           </Button>
+
         </form>
       </CardContent>
     </Card>

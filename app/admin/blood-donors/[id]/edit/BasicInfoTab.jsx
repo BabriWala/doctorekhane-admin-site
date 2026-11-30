@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import DateSelect, { todayISO } from "@/components/DateSelect";
@@ -50,6 +51,8 @@ export default function BasicInfoTab({ donorId }) {
       bloodGroup: "",
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["firstName","First Name"],["middleName","Middle Name"],["lastName","Last Name"],["$name","Full name"]], "Blood donors");
+
 
   // Fetch donor data on mount
   useEffect(() => {
@@ -71,8 +74,10 @@ export default function BasicInfoTab({ donorId }) {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       await api.put(`/blood-donor/${donorId}/basic-info`, data);
 
+      await contentTranslations.sync();
       toast.success(_t("Blood donor info updated successfully")); // ✅ success toast
     } catch (error) {
       toast.error(
@@ -178,9 +183,11 @@ export default function BasicInfoTab({ donorId }) {
             </div>
           </div>
 
-          <Button type="submit" disabled={loading}>
+          {contentTranslations.panel}
+            <Button type="submit" disabled={loading}>
             {_t(loading ? "Updating..." : "Update Info")}
           </Button>
+
         </form>
       </CardContent>
     </Card>

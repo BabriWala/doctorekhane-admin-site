@@ -1,5 +1,6 @@
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -55,10 +56,13 @@ export default function CreateHospitalForm() {
       is24Hours: false, emergencyPhone: "", ambulancePhone: "", bedCount: 0,
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["name","Name"],["description","Description"],["servicesText","Services","list"],["facilitiesText","Facilities","list"],["insuranceText","Insurance","list"],["accreditationsText","Accreditations","list"],["street","Street"],["city","City"],["district","District"],["state","State"],["country","Country"],["address","Address"]], "Hospitals");
+
 
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       await api.post("/hospital/basic-info", {
         name: data.name,
         registrationNumber: data.registrationNumber,
@@ -77,6 +81,7 @@ export default function CreateHospitalForm() {
         is24Hours: Boolean(data.is24Hours), emergencyPhone: data.emergencyPhone, ambulancePhone: data.ambulancePhone, bedCount: Number(data.bedCount) || 0,
       });
 
+      await contentTranslations.sync();
       toast.success(_t("Hospital created successfully"));
       router.push("/admin/hospitals");
     } catch (error) {
@@ -198,10 +203,12 @@ export default function CreateHospitalForm() {
               </div>
             </div>
 
+            {contentTranslations.panel}
             <Button type="submit" className="w-full" disabled={loading}>
               {_t(loading ? "Creating..." : "Create Hospital")}
             </Button>
-          </form>
+
+        </form>
         </CardContent>
       </Card>
     </div>

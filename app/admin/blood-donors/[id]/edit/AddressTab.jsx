@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -24,7 +25,7 @@ export default function AddressTab({ donorId }) {
 
   const [loading, setLoading] = useState(false);
 
-  const {
+  const { watch,
     register,
     handleSubmit,
     reset,
@@ -34,6 +35,8 @@ export default function AddressTab({ donorId }) {
       address: "", street: "", city: "", district: "", postalCode: "", country: "Bangladesh",
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["street","Street"],["city","City"],["district","District"],["state","State"],["country","Country"],["address","Address"]], "Blood donors");
+
 
   // Fetch current donor address
   useEffect(() => {
@@ -55,8 +58,10 @@ export default function AddressTab({ donorId }) {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       const res = await api.put(`/blood-donor/${donorId}/address`, data);
 
+      await contentTranslations.sync();
       toast.success(_t("Blood donor address updated successfully")); // ✅ success toast
 
       reset(res.data.address);
@@ -79,9 +84,11 @@ export default function AddressTab({ donorId }) {
             {[["district", "District", true], ["city", "Upazila / City", true], ["street", "Area / Village", false], ["address", "Street / House details", false], ["postalCode", "Postal code", false], ["country", "Country", false]].map(([key, label, required]) => <div key={key} className="space-y-1"><Label htmlFor={key}>{_t(label)}{_t(required ? " *" : "")}</Label><Input id={key} {...register(key, { required })} required={required} disabled={loading} /></div>)}
           </div>
 
-          <Button type="submit" disabled={loading}>
+          {contentTranslations.panel}
+            <Button type="submit" disabled={loading}>
             {_t(loading ? "Updating..." : "Update Address")}
           </Button>
+
         </form>
       </CardContent>
     </Card>

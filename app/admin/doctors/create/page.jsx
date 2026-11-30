@@ -1,5 +1,6 @@
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -52,13 +53,17 @@ export default function CreateDoctorPage() {
       totalExperience: 0,
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["firstName","First Name"],["middleName","Middle Name"],["lastName","Last Name"],["$name","Full name"],["about","About"]], "Doctors");
+
 
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       await api.post("/doctor", {
         personalDetails: data,
       });
+      await contentTranslations.sync();
       toast.success(_t("Doctor created successfully"));
       router.push("/admin/doctors");
     } catch (error) {
@@ -177,10 +182,12 @@ export default function CreateDoctorPage() {
               </div>
             </div>
 
+            {contentTranslations.panel}
             <Button type="submit" className="w-full" disabled={loading}>
               {_t(loading ? "Creating..." : "Create Doctor")}
             </Button>
-          </form>
+
+        </form>
         </CardContent>
       </Card>
     </div>

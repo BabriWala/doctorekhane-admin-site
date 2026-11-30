@@ -2,6 +2,7 @@
 //@ts-nocheck
 "use client";
 
+import { useContentTranslations } from "@/components/ContentTranslations";
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState, useEffect } from "react";
 import { useForm, Controller } from "react-hook-form";
@@ -51,7 +52,7 @@ export default function ChambersTab({ doctorId }) {
   const [editingId, setEditingId] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  const {
+  const { watch,
     register,
     handleSubmit,
     reset,
@@ -73,6 +74,8 @@ export default function ChambersTab({ doctorId }) {
       },
     },
   });
+  const contentTranslations = useContentTranslations(watch(), [["chamberName","Chamber name"],["address.street","Street"],["address.city","City"],["address.district","District"],["address.state","State"],["address.country","Country"],["address.address","Address"]], "Doctors");
+
 
   // Fetch
   useEffect(() => {
@@ -92,12 +95,15 @@ export default function ChambersTab({ doctorId }) {
   const onSubmit = async (data) => {
     setLoading(true);
     try {
+      await contentTranslations.save();
       if (editingId) {
         await api.put(`/doctor/${doctorId}/chamber/${editingId}`, data);
-        toast.success(_t("Chamber updated"));
+        await contentTranslations.sync();
+      toast.success(_t("Chamber updated"));
       } else {
         await api.post(`/doctor/${doctorId}/chamber`, data);
-        toast.success(_t("Chamber added"));
+        await contentTranslations.sync();
+      toast.success(_t("Chamber added"));
       }
 
       const res = await api.get(`/doctor/${doctorId}`);
@@ -235,7 +241,8 @@ export default function ChambersTab({ doctorId }) {
             </div>
           </div>
 
-          <Button type="submit" disabled={loading}>
+          {contentTranslations.panel}
+            <Button type="submit" disabled={loading}>
             {_t(loading
               ? "Saving..."
               : editingId
@@ -254,6 +261,7 @@ export default function ChambersTab({ doctorId }) {
             >
               {_t("Cancel")}</Button>
           )}
+
         </form>
 
         {/* LIST */}
