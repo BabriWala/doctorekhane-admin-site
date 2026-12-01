@@ -17,6 +17,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import { TimeInput } from "@/components/ui/time-input";
+import { sortChambers, numberedChambers } from "@/lib/chamber-schedule";
 import { formatTime } from "@/lib/time";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,8 +46,6 @@ import {
 export default function ChambersTab({ doctorId }) {
   const { t: _t, locale: _locale } = useInterfaceLanguage();
 
-  const dayOrder = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-  const sortChambers = (items) => [...items].sort((a,b) => dayOrder.indexOf(a.day)-dayOrder.indexOf(b.day) || String(a.from).localeCompare(String(b.from)));
   const [loading, setLoading] = useState(false);
   const [chambers, setChambers] = useState([]);
   const [editingId, setEditingId] = useState(null);
@@ -157,7 +156,7 @@ export default function ChambersTab({ doctorId }) {
     <Card>
       <CardHeader>
         <CardTitle>{_t("Chambers")}</CardTitle>
-        <CardDescription>{_t("Manage doctor’s chambers")}</CardDescription>
+        <CardDescription>{_t("Add a separate chamber for each visit. The same day can have different chambers with their own start and end times.")}</CardDescription>
       </CardHeader>
 
       <CardContent>
@@ -183,7 +182,7 @@ export default function ChambersTab({ doctorId }) {
                 render={({ field }) => (
                   <Select onValueChange={field.onChange} value={field.value}>
                     <SelectTrigger>
-                      <SelectValue placeholder={"Select Day"} />
+                      <SelectValue placeholder={_t("Select Day")} />
                     </SelectTrigger>
                     <SelectContent>
                       {[
@@ -269,13 +268,13 @@ export default function ChambersTab({ doctorId }) {
           {chambers.length === 0 ? (
             <p className="text-gray-500">{_t("No chambers yet.")}</p>
           ) : (
-            chambers.map((c) => (
+            numberedChambers(chambers).map((c) => (
               <div
                 key={c._id}
-                className="flex justify-between border p-3 rounded-lg"
+                className="flex flex-col gap-3 sm:flex-row sm:justify-between border p-3 rounded-lg"
               >
                 <div>
-                  <p className="font-medium">{_t(c.chamberName)}</p>
+                  <p className="text-xs font-semibold text-sky-700">{_t("Chamber")} {_t(c.chamberNumber)}</p><p className="font-medium">{_t(c.chamberName)}</p>
                   <p className="text-sm text-gray-600">
                     {_t(c.day)} | {_t(formatTime(c.from))} - {_t(formatTime(c.to))}
                   </p>
