@@ -16,6 +16,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
+import { leaveDate } from "@/lib/chamber-leave";
 import { TimeInput } from "@/components/ui/time-input";
 import { sortChambers, numberedChambers } from "@/lib/chamber-schedule";
 import { formatTime } from "@/lib/time";
@@ -51,7 +52,7 @@ export default function ChambersTab({ doctorId }) {
   const [editingId, setEditingId] = useState(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
 
-  const { watch,
+  const { watch, setValue,
     register,
     handleSubmit,
     reset,
@@ -61,6 +62,7 @@ export default function ChambersTab({ doctorId }) {
     defaultValues: {
       chamberName: "",
       contactNumber: "",
+      leaveFrom: "", leaveTo: "",
       day: "",
       from: "",
       to: "",
@@ -138,6 +140,7 @@ export default function ChambersTab({ doctorId }) {
     reset({
       chamberName: c.chamberName || "",
       contactNumber: c.contactNumber || "",
+      leaveFrom: c.leaveFrom || "", leaveTo: c.leaveTo || "",
       day: c.day || "",
       from: c.from || "",
       to: c.to || "",
@@ -240,6 +243,7 @@ export default function ChambersTab({ doctorId }) {
             </div>
           </div>
 
+          <fieldset className="space-y-3 rounded-lg border border-amber-200 bg-amber-50 p-4"><legend className="px-1 font-semibold">{_t('Chamber leave')}</legend><p className="text-sm">{_t('During leave, the schedule is hidden and new bookings are blocked. Both dates are included. Existing appointments are unchanged.')}</p><div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1">{_t('Leave from')}<Input aria-label={_t('Leave from')} type="date" {...register('leaveFrom')} required={Boolean(watch('leaveTo'))} disabled={loading} /></label><label className="space-y-1">{_t('Leave until')}<Input aria-label={_t('Leave until')} type="date" {...register('leaveTo')} min={watch('leaveFrom') || undefined} required={Boolean(watch('leaveFrom'))} disabled={loading} /></label></div><Button type="button" variant="outline" disabled={loading} onClick={() => { setValue('leaveFrom',''); setValue('leaveTo',''); }}>{_t('Clear leave dates')}</Button></fieldset>
           {contentTranslations.panel}
             <Button type="submit" disabled={loading}>
             {_t(loading
@@ -274,7 +278,7 @@ export default function ChambersTab({ doctorId }) {
                 className="flex flex-col gap-3 sm:flex-row sm:justify-between border p-3 rounded-lg"
               >
                 <div>
-                  <p className="text-xs font-semibold text-sky-700">{_t("Chamber")} {_t(c.chamberNumber)}</p><p className="font-medium">{_t(c.chamberName)}</p>
+                  <p className="text-xs font-semibold text-sky-700">{_t("Chamber")} {_t(c.chamberNumber)}</p><p className="font-medium">{_t(c.chamberName)}</p>{c.leaveFrom && c.leaveTo && <p className="text-sm text-amber-800">{_t("On leave from {{p0}} to {{p1}}", { p0: leaveDate(c.leaveFrom, _locale), p1: leaveDate(c.leaveTo, _locale) })}</p>}
                   <p className="text-sm text-gray-600">
                     {_t(c.day)} | {_t(formatTime(c.from))} - {_t(formatTime(c.to))}
                   </p>
