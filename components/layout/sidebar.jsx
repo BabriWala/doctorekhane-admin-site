@@ -2,6 +2,7 @@
 
 import { useLanguage as useInterfaceLanguage } from "@/lib/localization/language";
 import { useState } from "react";
+import BrandMark from "@/components/BrandMark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -57,7 +58,7 @@ export function Sidebar({ className, onNavigate }) {
   return (
     <div className={cn("flex flex-col h-full bg-card border-r", className)}>
       <div className="flex items-center justify-between p-4">
-        {!collapsed && <h2 className="text-lg font-semibold">{_t("Admin Panel")}</h2>}
+        {!collapsed && <h2 className="flex items-center gap-2 text-lg font-semibold"><BrandMark />{_t("Admin Panel")}</h2>}
         <Button
           variant="ghost"
           size="sm"

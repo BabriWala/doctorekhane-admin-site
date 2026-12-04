@@ -57,6 +57,7 @@ export default function ProfessionalTab({ doctorId }) {
       conditionsText: "",
       telemedicine: false,
       featured: false,
+      verified: false,
       totalPatients: 0,
     },
   });
@@ -74,6 +75,7 @@ export default function ProfessionalTab({ doctorId }) {
         if (res.data?.professional) {
           reset({
             ...res.data.professional,
+            verified: res.data.professional.verified === true,
             allDegrees: res.data.professional?.allDegrees || "",
             status: res.data.professional?.status || "Active",
             languagesText: (res.data.languages || []).join(", "),
@@ -131,6 +133,7 @@ export default function ProfessionalTab({ doctorId }) {
               <Textarea id="allDegrees" {...register("allDegrees")} disabled={loading} placeholder={_t("MBBS, BCS (Health), MCPS (Surgery), FCPS (Surgery)")} rows={3} />
               <p className="text-xs text-muted-foreground">{_t("Enter degree names only, separated by commas. Shown below the doctor’s name.")}</p>
             </div>
+            <label className="flex items-center gap-3 rounded-md border p-3 md:col-span-2"><input type="checkbox" {...register("verified")} disabled={loading} /><span>{_t("Verified by admin")}</span></label>
             {/* Position */}
             <div className="space-y-1">
               <Label>{_t("Position")} <span className="text-red-600">*</span></Label>
