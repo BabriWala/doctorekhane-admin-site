@@ -217,7 +217,13 @@ export default function ProfessionalTab({ doctorId }) {
             </div>
             <div className="space-y-1 md:col-span-2"><Label>{_t("Languages")}</Label><Input {...register("languagesText")} placeholder={_t("Bangla, English, Hindi")} disabled={loading} /><p className="text-xs text-muted-foreground">{_t("Separate multiple values with commas.")}</p></div>
             <div className="space-y-1 md:col-span-2"><Label>{_t("Services")}</Label><Input {...register("servicesText")} placeholder={_t("Consultation, ECG, Follow-up")} disabled={loading} /></div>
-            <div className="space-y-1 md:col-span-2"><Label htmlFor="conditionsText">{_t("Conditions Treated")}</Label><Textarea id="conditionsText" {...register("conditionsText")} rows={6} disabled={loading} /><p className="text-xs text-muted-foreground">{_locale.startsWith("bn") ? "প্রতি লাইনে একটি করে রোগের নাম লিখুন।" : "Enter one condition per line."}</p></div>
+            <div className="space-y-1 md:col-span-2"><Label htmlFor="conditionsText">{_t("Conditions Treated")}</Label><Textarea id="conditionsText" aria-describedby="conditions-help" {...register("conditionsText")} rows={6} disabled={loading} />
+              <div id="conditions-help" className="space-y-1 rounded-lg bg-sky-50 p-3 text-sm leading-6 text-sky-950">
+                <p>{_locale.startsWith("bn") ? "প্রতি লাইনে একটি করে রোগের নাম লিখুন। নম্বর বা বুলেট দেওয়ার প্রয়োজন নেই।" : "Enter one condition per line. Leave out numbers and bullets."}</p>
+                <strong className="block">{_locale.startsWith("bn") ? "উদাহরণ" : "Example"}</strong>
+                <p className="whitespace-pre-line">{_locale.startsWith("bn") ? "দীর্ঘমেয়াদী কিডনি রোগ\nকিডনিতে পাথর\nমূত্রনালীর সংক্রমণ" : "Chronic kidney disease\nKidney stones\nUrinary tract infection"}</p>
+              </div>
+            </div>
             <div className="space-y-1"><Label>{_t("Total Patients")}</Label><Input type="number" min="0" {...register("totalPatients", { valueAsNumber: true })} disabled={loading} /></div>
             <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("telemedicine")} disabled={loading} /><span><span className="block font-medium">{_t("Telemedicine")}</span><span className="text-xs text-muted-foreground">{_t("Allow video consultations")}</span></span></label>
             <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("featured")} disabled={loading} /><span><span className="block font-medium">{_t("Featured doctor")}</span><span className="text-xs text-muted-foreground">{_t("Prioritize in discovery")}</span></span></label>
