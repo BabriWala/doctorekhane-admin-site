@@ -61,7 +61,7 @@ export default function ProfessionalTab({ doctorId }) {
       totalPatients: 0,
     },
   });
-  const contentTranslations = useContentTranslations(watch(), [["allDegrees","Degrees"],["position","Position"],["department","Department"],["field","Field"],["languagesText","Languages","list"],["servicesText","Services","list"],["conditionsText","Conditions treated","list"]], "Doctors");
+  const contentTranslations = useContentTranslations(watch(), [["allDegrees","Degrees"],["position","Position"],["department","Department"],["field","Field"],["languagesText","Languages","list"],["servicesText","Services","list"],["conditionsText","Conditions treated","lines"]], "Doctors");
 
 
   const statusValue = watch("status");
@@ -80,7 +80,7 @@ export default function ProfessionalTab({ doctorId }) {
             status: res.data.professional?.status || "Active",
             languagesText: (res.data.languages || []).join(", "),
             servicesText: (res.data.services || []).join(", "),
-            conditionsText: (res.data.conditionsTreated || []).join(", "),
+            conditionsText: (res.data.conditionsTreated || []).join("\n"),
             telemedicine: Boolean(res.data.telemedicine),
             featured: Boolean(res.data.featured),
             totalPatients: res.data.totalPatients || 0,
@@ -105,7 +105,7 @@ export default function ProfessionalTab({ doctorId }) {
         ...data,
         languages: splitList(data.languagesText),
         services: splitList(data.servicesText),
-        conditionsTreated: splitList(data.conditionsText),
+        conditionsTreated: (data.conditionsText || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean),
       });
       await contentTranslations.sync();
       toast.success(_t("Professional info updated"));
@@ -217,7 +217,7 @@ export default function ProfessionalTab({ doctorId }) {
             </div>
             <div className="space-y-1 md:col-span-2"><Label>{_t("Languages")}</Label><Input {...register("languagesText")} placeholder={_t("Bangla, English, Hindi")} disabled={loading} /><p className="text-xs text-muted-foreground">{_t("Separate multiple values with commas.")}</p></div>
             <div className="space-y-1 md:col-span-2"><Label>{_t("Services")}</Label><Input {...register("servicesText")} placeholder={_t("Consultation, ECG, Follow-up")} disabled={loading} /></div>
-            <div className="space-y-1 md:col-span-2"><Label>{_t("Conditions Treated")}</Label><Input {...register("conditionsText")} placeholder={_t("Hypertension, Heart disease")} disabled={loading} /></div>
+            <div className="space-y-1 md:col-span-2"><Label htmlFor="conditionsText">{_t("Conditions Treated")}</Label><Textarea id="conditionsText" {...register("conditionsText")} rows={6} disabled={loading} /><p className="text-xs text-muted-foreground">{_locale.startsWith("bn") ? "প্রতি লাইনে একটি করে রোগের নাম লিখুন।" : "Enter one condition per line."}</p></div>
             <div className="space-y-1"><Label>{_t("Total Patients")}</Label><Input type="number" min="0" {...register("totalPatients", { valueAsNumber: true })} disabled={loading} /></div>
             <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("telemedicine")} disabled={loading} /><span><span className="block font-medium">{_t("Telemedicine")}</span><span className="text-xs text-muted-foreground">{_t("Allow video consultations")}</span></span></label>
             <label className="flex items-center gap-3 rounded-md border p-3"><input type="checkbox" {...register("featured")} disabled={loading} /><span><span className="block font-medium">{_t("Featured doctor")}</span><span className="text-xs text-muted-foreground">{_t("Prioritize in discovery")}</span></span></label>
