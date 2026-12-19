@@ -19,6 +19,8 @@ import { PaginationBar } from "@/components/ui/pagination-bar";
 export default function DoctorsPage() {
   const { t: _t, locale: _locale } = useInterfaceLanguage();
 
+  const [department,setDepartment] = useState("");
+  const {data: departments = []} = useQuery({queryKey:["doctor-departments"],queryFn:async()=> (await api.get("/doctor/departments")).data});
   const [searchTerm, setSearchTerm] = useState("");
   const [deleteDoctor, setDeleteDoctor] = useState(null);
   const [page, setPage] = useState(1);
@@ -27,11 +29,11 @@ export default function DoctorsPage() {
   const queryClient = useQueryClient();
 
   const { data: responseData, isLoading } = useQuery({
-    queryKey: ["doctors", searchTerm, page, status],
+    queryKey: ["doctors", searchTerm, page, status, department],
     queryFn: async () => {
       const response = await api.get("/doctor", {
         params: {
-          search: searchTerm,
+          search: searchTerm, department: department || undefined,
           page,
           limit: 10,
           status: status === "all" ? undefined : status,
@@ -92,8 +94,8 @@ export default function DoctorsPage() {
       </div>
 
       {/* Search Input */}
-      <div className="flex items-center gap-4 mb-4">
-        <div className="relative flex-1 max-w-sm">
+      <div className="flex flex-wrap items-center gap-4 mb-4">
+        <div className="relative min-w-48 flex-1 max-w-sm">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
           <Input
             placeholder={_t("Search doctors...")}
@@ -102,6 +104,10 @@ export default function DoctorsPage() {
             className="pl-10"
           />
         </div>
+        <select className="max-w-full rounded-md border p-2" aria-label={_t("Department")} value={department} onChange={e=>{setDepartment(e.target.value);setPage(1)}}>
+          <option value="">{_locale.startsWith("bn")?"সব বিভাগ":"All departments"}</option>
+          {departments.map(d=><option key={d} value={d}>{_t(d)}</option>)}
+        </select>
       </div>
 
       {/* Table */}

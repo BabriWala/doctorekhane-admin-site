@@ -22,6 +22,14 @@ const blank = { title: "", summary: "", content: "", category: "", tagsText: "",
 export default function BlogsAdminPage() {
   const { t: _t, locale: _locale } = useInterfaceLanguage();
 
+  const [cover,setCover]=useState(null);
+  const [preview,setPreview]=useState("");
+  useEffect(()=>{
+    if(!cover){setPreview("");return;}
+    const url=URL.createObjectURL(cover);
+    setPreview(url);
+    return ()=>URL.revokeObjectURL(url);
+  },[cover]);
   const contentRef = useRef(null);
   const selectionRef = useRef({ start: 0, end: 0 });
   const [linkText, setLinkText] = useState("");
@@ -52,17 +60,31 @@ export default function BlogsAdminPage() {
   const load = async () => { try { const { data } = await api.get("/blogs/admin", { params: { page, limit: 20, search: search || undefined } }); setItems(data.data || []); setPagination(data.pagination); setOrders({}); } catch (error) { toast.error(_t(error.response?.data?.message || "Blog posts could not be loaded")); } };
   useEffect(() => { const timer = setTimeout(load, 250); return () => clearTimeout(timer); }, [search, page]);
   const change = (key, value) => setForm((current) => ({ ...current, [key]: value }));
-  const edit = (post) => { setEditing(post._id); selectionRef.current = { start: post.content.length, end: post.content.length }; setForm({ ...post, order: post.order ?? "", tagsText: (post.tags || []).join(", ") }); window.scrollTo({ top: 0, behavior: "smooth" }); };
-  const reset = () => { setEditing(null); setForm(blank); setLinkText(""); setLinkUrl(""); selectionRef.current = { start: 0, end: 0 }; };
+  const edit = (post) => { setCover(null); setEditing(post._id); selectionRef.current = { start: post.content.length, end: post.content.length }; setForm({ ...post, order: post.order ?? "", tagsText: (post.tags || []).join(", ") }); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const reset = () => { setCover(null); setEditing(null); setForm(blank); setLinkText(""); setLinkUrl(""); selectionRef.current = { start: 0, end: 0 }; };
   const contentTranslations = useContentTranslations(form, [['title','Title'],['summary','Summary'],['content','Content','lines'],['category','Category'],['tagsText','Tags','list'],['authorName','Author']], 'Blogs');
-  const submit = async (event) => { event.preventDefault(); setBusy(true); try { await contentTranslations.save(); const payload = { ...form, tags: form.tagsText.split(",").map((tag) => tag.trim()).filter(Boolean) }; delete payload.tagsText; if (payload.order === "") delete payload.order; else payload.order = Number(payload.order); if (editing) await api.put(`/blogs/${editing}`, payload); else await api.post("/blogs", payload); await contentTranslations.sync();
+  const submit = async (event) => { event.preventDefault(); setBusy(true); try { await contentTranslations.save(); const payload = { ...form, tags: form.tagsText.split(",").map((tag) => tag.trim()).filter(Boolean) }; delete payload.tagsText;
+    if(cover){
+      const body=new FormData();
+      body.append('cover',cover);
+      payload.thumbnail=(await api.post('/blogs/cover',body)).data.thumbnail;
+    } if (payload.order === "") delete payload.order; else payload.order = Number(payload.order); if (editing) await api.put(`/blogs/${editing}`, payload); else await api.post("/blogs", payload); await contentTranslations.sync();
       toast.success(_t(editing ? "Blog post updated" : "Blog post created")); reset(); await load(); } catch (error) { toast.error(_t(error.response?.data?.message || "Blog post could not be saved")); } finally { setBusy(false); } };
   const remove = async (post) => { if (!window.confirm(_t("Delete “{{p0}}”?", {p0: (post.title)}))) return; try { await api.delete(`/blogs/${post._id}`); toast.success(_t("Blog post deleted")); await load(); } catch (error) { toast.error(_t(error.response?.data?.message || "Blog post could not be deleted")); } };
   const togglePublish = async (post) => { try { await api.put(`/blogs/${post._id}`, { status: post.status === "published" ? "draft" : "published" }); await load(); toast.success(_t(post.status === "published" ? "Post unpublished" : "Post published")); } catch (error) { toast.error(_t(error.response?.data?.message || "Status could not be changed")); } };
   return <div className="space-y-6"><div><h1 className="text-3xl font-bold">{_t("Health Blog CMS")}</h1><p className="text-muted-foreground">{_t("Create, edit, publish, unpublish, and remove health articles.")}</p></div>
     <Card><CardHeader><CardTitle>{_t(editing ? "Edit article" : "New article")}</CardTitle></CardHeader><CardContent><form onSubmit={submit} className="grid gap-4 md:grid-cols-2">
       <div><Label>{_t("Title")} <span className="text-red-600">*</span></Label><Input required value={form.title} onChange={(e) => change("title", e.target.value)} /></div><div><Label>{_t("Category")} <span className="text-red-600">*</span></Label><Input required value={form.category} onChange={(e) => change("category", e.target.value)} /></div>
-      <div><Label>{_t("Author")} <span className="text-red-600">*</span></Label><Input required value={form.authorName} onChange={(e) => change("authorName", e.target.value)} /></div><div><Label>{_t("Thumbnail URL/path")}</Label><Input value={form.thumbnail || ""} onChange={(e) => change("thumbnail", e.target.value)} /></div>
+      <div><Label>{_t("Author")} <span className="text-red-600">*</span></Label><Input required value={form.authorName} onChange={(e) => change("authorName", e.target.value)} /></div><div><Label>{_t("Thumbnail URL/path")}</Label><Input value={form.thumbnail || ""} onChange={e=>{setCover(null);change("thumbnail",e.target.value)}}/>
+      <label className="mt-2 block text-sm">{_locale.startsWith("bn")?"অথবা ছবি আপলোড করুন (সর্বোচ্চ ৮ এমবি)":"Or upload a cover (up to 8 MB)"}
+        <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{
+          const file=e.target.files?.[0];e.target.value="";
+          if(file?.size>8388608)return toast.error(_locale.startsWith("bn")?"ছবি ৮ এমবির বেশি":"Image exceeds 8 MB");
+          if(file)setCover(file);
+        }}/>
+      </label>
+      <img className="mt-2 aspect-video w-full max-w-sm rounded-xl object-cover" alt={_t("Thumbnail URL/path")} src={preview || (form.thumbnail ? (/^https?:/i.test(form.thumbnail)?form.thumbnail:(process.env.NEXT_PUBLIC_API_URL || "https://doctorekhane.com")+"/"+form.thumbnail.replace(/^\//,"")) : "/images/default-blog.svg")} onError={e=>{if(!e.currentTarget.src.endsWith('/images/default-blog.svg'))e.currentTarget.src='/images/default-blog.svg'}}/>
+      <button type="button" className="mt-2 text-sm text-sky-700 underline" onClick={()=>{setCover(null);change("thumbnail","")}}>{_locale.startsWith("bn")?"ডিফল্ট ছবি ব্যবহার করুন":"Use default cover"}</button></div>
       <div className="md:col-span-2"><Label>{_t("Summary")} <span className="text-red-600">*</span></Label><Textarea required minLength={10} value={form.summary} onChange={(e) => change("summary", e.target.value)} /></div><div className="md:col-span-2"><Label>{_t("Content")} <span className="text-red-600">*</span></Label><Textarea ref={contentRef} onSelect={e => { selectionRef.current = { start: e.target.selectionStart, end: e.target.selectionEnd }; if (e.target.selectionStart !== e.target.selectionEnd) setLinkText(e.target.value.slice(e.target.selectionStart, e.target.selectionEnd)); }} required minLength={20} rows={10} value={form.content} onChange={(e) => change("content", e.target.value)} /></div>
       <div className="md:col-span-2 rounded-md border p-3"><p className="mb-2 text-sm">{_t("Select text in the content, then add its link.")}</p><div className="grid gap-2 sm:grid-cols-3"><Input aria-label={_t("Link text")} placeholder={_t("Link text")} value={linkText} onChange={e => setLinkText(e.target.value)} /><Input aria-label={_t("Link URL")} placeholder={_t("https://example.com or /doctors")} value={linkUrl} onChange={e => setLinkUrl(e.target.value)} /><Button type="button" variant="outline" onClick={addLink}>{_t("Insert link")}</Button></div></div>
       <div><Label>{_t("Display order (smaller numbers appear first)")}</Label><Input type="number" min="1" step="1" value={form.order ?? ""} onChange={e => change("order", e.target.value)} placeholder={_t("Automatic")} /></div>
