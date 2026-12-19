@@ -47,7 +47,7 @@ export function LanguageProvider({ children, title = 'Trusted healthcare' }) {
     for (const entry of catalog.entries) for (const language of ['en', 'bn']) if (entry[language] && !result.has(normalize(entry[language]))) result.set(normalize(entry[language]), entry);
     return result;
   }, [catalog.entries]);
-  setTranslationRuntime(entries, catalog.enabled);
+  setTranslationRuntime(entries, catalog.enabled, catalog.periods);
   const t = useCallback((value, variables) => translate(value, language, entries, catalog.enabled, variables), [language, entries, catalog.enabled]);
   useEffect(() => {
     if (ready) document.title = `${t('ডাক্তার এখানে')} | ${t(title)}`;

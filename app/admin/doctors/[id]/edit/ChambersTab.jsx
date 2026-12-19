@@ -335,16 +335,16 @@ export default function ChambersTab({ doctorId }) {
 }
 
 function DayPeriods() {
-  const {locale}=useInterfaceLanguage();
+  const {locale, refresh}=useInterfaceLanguage();
   const bn=locale.startsWith('bn');
   const [times,setTimes]=useState([]);
   const [busy,setBusy]=useState(false);
-  const labels=bn?['সকাল','দুপুর','বিকেল','সন্ধ্যা','রাত']:['Morning','Noon','Afternoon','Evening','Night'];
+  const labels=bn?['সকাল','দুপুর','বিকেল','রাত']:['Morning','Noon','Afternoon','Night'];
   useEffect(()=>{ api.get('/translations/periods').then(r=>setTimes(r.data)).catch(()=>toast.error(bn?'সময় লোড হয়নি':'Could not load times')); },[bn]);
   async function save(){
     if(times.some((v,i)=>i && v<=times[i-1]))return toast.error(bn?'সকাল থেকে রাত পর্যন্ত ক্রমানুসারে সময় দিন।':'Enter start times in order from morning to night.');
     setBusy(true);
-    try {await api.put('/translations/periods',{periods:times});toast.success(bn?'সময় সংরক্ষিত হয়েছে':'Times saved');}
+    try {await api.put('/translations/periods',{periods:times});await refresh();toast.success(bn?'সময় সংরক্ষিত হয়েছে':'Times saved');}
     catch {toast.error(bn?'সময় সংরক্ষণ হয়নি':'Could not save times');}
     finally {setBusy(false);}
   }
@@ -352,6 +352,6 @@ function DayPeriods() {
     <summary className="cursor-pointer font-medium">{bn?'সকল চেম্বারের সময়ের নাম ও সীমা':'Time labels for all chambers'}</summary>
     <p className="my-3 text-sm">{bn?'প্রতিটি পর্বের শুরুর সময় দিন। পরবর্তী পর্ব শুরু হলে আগেরটি শেষ হবে। রাত চলবে সকাল পর্যন্ত।':'Set each start time. Each period ends when the next begins. Night continues until morning.'}</p>
     <div className="grid gap-3 sm:grid-cols-2">{times.map((v,i)=><div key={i}>{labels[i]}<TimeInput label={labels[i]} value={v} disabled={busy} onChange={next=>setTimes(old=>old.map((x,j)=>j===i?next:x))}/></div>)}</div>
-    <button type="button" disabled={busy||times.length!==5} onClick={save} className="mt-3 rounded-lg bg-sky-700 px-4 py-2 text-white">{bn?'সবার জন্য সংরক্ষণ করুন':'Save for all chambers'}</button>
+    <button type="button" disabled={busy||times.length!==4} onClick={save} className="mt-3 rounded-lg bg-sky-700 px-4 py-2 text-white">{bn?'সবার জন্য সংরক্ষণ করুন':'Save for all chambers'}</button>
   </details>
 }

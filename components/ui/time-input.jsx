@@ -19,7 +19,7 @@ export function TimeInput({ value = "", onChange, onBlur, label, inputRef, disab
       {Array.from({ length: 60 }, (_, i) => <option key={i} value={String(i).padStart(2, "0")}>{_t(String(i).padStart(2, "0"))}</option>)}
     </select>
     <select aria-label={_t("{{p0}} AM or PM", {p0: (label)})} className={style} value={period} onBlur={onBlur} disabled={disabled || !value} onChange={e => update(hour, minute, e.target.value)}>
-      <option value="AM">{_t("AM")}</option><option value="PM">{_t("PM")}</option>
+      <option value="AM">AM</option><option value="PM">PM</option>
     </select>
   </div>;
 }
